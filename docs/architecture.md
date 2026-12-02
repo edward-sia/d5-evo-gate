@@ -63,11 +63,13 @@ flowchart TB
     Android --> MainActivity["MainActivity.kt"]
     Android --> AndroidManifest["AndroidManifest.xml"]
     Android --> AndroidResources["res/layout, values, drawable"]
+    Android --> AndroidIcons["res/mipmap-* launcher icons"]
     Android --> Gradle["Gradle Kotlin DSL"]
 
     Ios --> GateBLEManager["GateBLEManager.swift"]
     Ios --> ContentView["ContentView.swift"]
     Ios --> InfoPlist["Info.plist"]
+    Ios --> IosAssets["Assets.xcassets AppIcon"]
     Ios --> XcodeProject["D5EvoBleGate.xcodeproj"]
 
     Docs --> Readme["README.md"]
@@ -233,6 +235,10 @@ Android 12 and newer require `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` for this
 flow. Android 11 and older require `ACCESS_FINE_LOCATION` for BLE scanning. The
 Android app guards direct BLE API calls and clears local BLE state if permission
 is denied or revoked while the app is active.
+
+Launcher icons are packaging resources only. Android uses `mipmap` PNGs declared
+from `AndroidManifest.xml`; iOS uses the `AppIcon` asset catalog selected by the
+Xcode project.
 
 ## Build And Verification Matrix
 

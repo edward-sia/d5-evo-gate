@@ -9,6 +9,7 @@ ESP32 firmware, not an authority for relay timing or safety behavior.
 
 - `app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - `app/src/main/java/com/newhaven/gate/BlePermissionPolicy.java`
+- `app/src/main/res/mipmap-*/ic_launcher*.png`
 
 `MainActivity.kt` owns permissions, BLE scanning, `BluetoothGatt`,
 characteristic reads and writes, the serialized operation queue, auth signing,
@@ -26,6 +27,7 @@ runtime permission split testable.
 - On Android 12+, require and guard `BLUETOOTH_SCAN` plus `BLUETOOTH_CONNECT`.
 - On Android 11 and older, keep `ACCESS_FINE_LOCATION` for BLE scanning.
 - Do not commit `local.properties` or `gate.local.properties`.
+- Keep launcher icons in `mipmap-*` and referenced from `AndroidManifest.xml`.
 
 ## Check
 

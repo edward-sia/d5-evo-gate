@@ -20,6 +20,7 @@ and auth state, signs the auth challenge with CryptoKit, and writes `PED`.
 | `D5EvoBleGate/ContentView.swift` | Single-screen SwiftUI gate control UI. |
 | `D5EvoBleGate/D5EvoBleGateApp.swift` | App entry and environment object wiring. |
 | `D5EvoBleGate/Info.plist` | Bundle metadata, Bluetooth usage text, local auth value injection. |
+| `D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/` | iPhone, iPad, and App Store icon assets. |
 | `D5EvoBleGate/Config/Common.xcconfig` | Shared build config and optional local secrets include. |
 | `D5EvoBleGate/Config/LocalSecrets.example.xcconfig` | Template for ignored local auth passphrase config. |
 

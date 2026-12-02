@@ -16,6 +16,7 @@ iOS-specific guidance for the D5-Evo BLE Pedestrian Trigger.
 - `D5EvoBleGate/GateBLEManager.swift`
 - `D5EvoBleGate/ContentView.swift`
 - `D5EvoBleGate/Info.plist`
+- `D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/`
 - `D5EvoBleGate/Config/Common.xcconfig`
 
 ## Build

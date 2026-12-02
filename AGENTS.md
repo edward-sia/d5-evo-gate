@@ -13,6 +13,7 @@ that authenticate and write commands.
 - Android app: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - Android resources: `android-app/app/src/main/res/`
 - iPhone app: `ios-app/D5EvoBleGate/GateBLEManager.swift`, `ios-app/D5EvoBleGate/ContentView.swift`
+- iOS app assets: `ios-app/D5EvoBleGate/Assets.xcassets/`
 - iOS config: `ios-app/D5EvoBleGate/Config/`
 - Human architecture docs: `docs/architecture.md`
 
@@ -73,6 +74,8 @@ use `ACCESS_FINE_LOCATION` for BLE scanning. Guard direct BLE API calls so a
 denied or revoked permission cannot crash the app.
 
 Local Android auto-auth config is read from ignored `android-app/gate.local.properties`.
+Launcher icons live in `android-app/app/src/main/res/mipmap-*` and are declared
+from `AndroidManifest.xml`.
 
 Relevant check:
 
@@ -88,6 +91,7 @@ presentation layer.
 
 Local iOS auto-auth config is read from ignored
 `ios-app/D5EvoBleGate/Config/LocalSecrets.xcconfig` through `Info.plist`.
+App icons live in `ios-app/D5EvoBleGate/Assets.xcassets/AppIcon.appiconset`.
 
 Relevant check:
 

@@ -26,9 +26,11 @@ clients only.
 - PlatformIO profile: `platformio.ini`
 - Android BLE app: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - Android permission policy: `android-app/app/src/main/java/com/newhaven/gate/BlePermissionPolicy.java`
+- Android launcher icons: `android-app/app/src/main/res/mipmap-*/ic_launcher*.png`
 - Android local auth template: `android-app/gate.local.properties.example`
 - iOS BLE manager: `ios-app/D5EvoBleGate/GateBLEManager.swift`
 - iOS SwiftUI view: `ios-app/D5EvoBleGate/ContentView.swift`
+- iOS app icons: `ios-app/D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/`
 - iOS local auth template: `ios-app/D5EvoBleGate/Config/LocalSecrets.example.xcconfig`
 - Architecture docs: `docs/architecture.md`
 

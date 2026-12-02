@@ -9,6 +9,7 @@ and writes commands; it does not own physical relay behavior.
 
 - `D5EvoBleGate/GateBLEManager.swift`
 - `D5EvoBleGate/ContentView.swift`
+- `D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/`
 - `D5EvoBleGate/Config/Common.xcconfig`
 - `D5EvoBleGate/Config/LocalSecrets.example.xcconfig`
 
@@ -20,6 +21,7 @@ and writes commands; it does not own physical relay behavior.
 - Keep CoreBluetooth operations serialized through the manager queue.
 - Disconnect when the app scene leaves the foreground so backgrounded phones release the gate.
 - Keep local passphrase config in ignored `D5EvoBleGate/Config/LocalSecrets.xcconfig`.
+- Keep app icons in `Assets.xcassets` and selected by the Xcode project.
 
 ## Check
 

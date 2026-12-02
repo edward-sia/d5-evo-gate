@@ -19,6 +19,7 @@ Android-specific guidance for the D5-Evo BLE Pedestrian Trigger.
 - `app/src/test/java/com/newhaven/gate/BlePermissionPolicyTest.java`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/res/layout/activity_main.xml`
+- `app/src/main/res/mipmap-*/ic_launcher*.png`
 - `app/src/main/res/values/strings.xml`
 - `app/build.gradle.kts`
 

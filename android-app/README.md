@@ -22,6 +22,7 @@ signs the auth challenge when configured, and writes `PED`.
 | `app/src/test/java/com/newhaven/gate/BlePermissionPolicyTest.java` | JVM tests for Android 12+ and legacy BLE permission requirements. |
 | `app/src/main/AndroidManifest.xml` | BLE feature and runtime permission declarations. |
 | `app/src/main/res/layout/activity_main.xml` | Single-screen gate control UI. |
+| `app/src/main/res/mipmap-*/ic_launcher*.png` | Density-specific launcher icon assets. |
 | `app/src/main/res/values/strings.xml` | User-facing strings. |
 | `app/src/main/res/values/colors.xml` | Light theme status colors. |
 | `app/src/main/res/values-night/colors.xml` | Dark theme status colors. |

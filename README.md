@@ -35,7 +35,9 @@ The firmware assumes:
 | `include/app_config_local.example.h` | Local firmware secret/config template. Copy to ignored `app_config_local.h`. |
 | `platformio.ini` | PlatformIO build profile for the 38-pin ESP32 board. |
 | `android-app/` | Native Android BLE app using Kotlin, AndroidX, and Material components. |
+| `android-app/app/src/main/res/mipmap-*/` | Android launcher icon PNGs. |
 | `ios-app/` | Native iPhone BLE app using SwiftUI, CoreBluetooth, and CryptoKit. |
+| `ios-app/D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/` | iPhone and iPad app icon assets. |
 | `docs/architecture.md` | Human-readable architecture, protocol, and flow diagrams. |
 | `AGENTS.md` | Agent-oriented project guide and invariants. |
 | `CLAUDE.md` | Claude-oriented project guide mirroring the agent expectations. |
@@ -186,7 +188,8 @@ the five characteristics, reads status in a queued operation flow, signs the
 challenge locally with `MessageDigest`, writes `PED`, and disconnects when the
 activity is no longer visible. Android 12+ builds request Nearby devices
 permissions (`BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`); Android 11 and older
-use `ACCESS_FINE_LOCATION` for BLE scanning.
+use `ACCESS_FINE_LOCATION` for BLE scanning. The launcher icon is declared in
+`AndroidManifest.xml` and stored as density-specific `mipmap` PNGs.
 
 Build steps:
 
@@ -214,7 +217,7 @@ The iPhone app is in [`ios-app`](ios-app).
 It scans with CoreBluetooth for the same custom service UUID, discovers the five
 characteristics, enables notifications for status, signs the challenge locally
 with CryptoKit, writes `PED`, and disconnects when the app scene leaves the
-active foreground.
+active foreground. The app icon is the `AppIcon` set in `Assets.xcassets`.
 
 Build steps:
 
