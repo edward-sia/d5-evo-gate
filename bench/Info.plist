@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.newhaven.gate.transportbench</string>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>Exchange a test message with the detached ESP32 Bluetooth bench service.</string>
+</dict>
+</plist>

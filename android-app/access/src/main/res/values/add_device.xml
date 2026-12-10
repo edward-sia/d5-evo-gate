@@ -1,0 +1,12 @@
+<resources>
+    <string name="add_device_title">Add device</string>
+    <string name="scan_qr_code">Scan QR code</string>
+    <string name="import_image">Import request image</string>
+    <color name="chooser_primary">#075DB9</color>
+    <color name="chooser_on_primary">#FFFFFF</color>
+
+    <style name="AddDeviceDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/chooser_primary</item>
+        <item name="colorOnPrimary">@color/chooser_on_primary</item>
+    </style>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Gate Bench</string>
+    <string name="purpose">Send one encrypted test message to the detached ESP32.</string>
+    <string name="preparing">Preparing this phone’s key…</string>
+    <string name="share">Share public certificate</string>
+    <string name="options">Test options</string>
+    <string name="small">Limit frames to 20 bytes</string>
+    <string name="wrong_pin">Use a wrong gate pin (expect rejection)</string>
+    <string name="test">Test authentication</string>
+    <string name="cancel">Cancel</string>
+    <string name="key_label">%1$s\nPublic key SHA-256</string>
+    <string name="prepare_board">Add this public certificate to the bench build before testing.</string>
+    <string name="key_failed">Key setup failed. %1$s</string>
+    <string name="permission">Allow Bluetooth scanning and connection to run the test.</string>
+</resources>

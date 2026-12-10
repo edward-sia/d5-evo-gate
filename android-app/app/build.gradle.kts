@@ -31,6 +31,8 @@ android {
         )
     }
 
+    sourceSets["main"].java.srcDir("../shared")
+
     buildFeatures {
         buildConfig = true
     }

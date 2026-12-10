@@ -16,3 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Newhaven"
 include(":app")
+
+// Keep the legacy build independent of local v2 trust material.
+if (providers.gradleProperty("gateV2").orNull == "true") include(":access")

@@ -1,5 +1,24 @@
 # D5-Evo BLE Pedestrian Trigger
 
+## Newhaven 2.1: Bluetooth device access
+
+Newhaven 2.1 adds certificate-based device access over Bluetooth. Each phone
+has its own key and certificate. An administrator grants, disables, or removes
+device access. Android and iPhone include the updated Newhaven UI,
+enrollment, access checks, and device management.
+
+- **Firmware:** `src/access_v2/`, `lib/access_registry/`, and `platformio-v2.ini`.
+- **Android:** the `access` module in `android-app/` (enabled with `-PgateV2=true`).
+- **iPhone:** `ios-app/V2/` and the Newhaven scheme in the Xcode project.
+- **Offline checks:** `test/access_v2/run.mts` runs the host matrix with
+  disposable identities. It needs Node.js, a C++ compiler, Java, Swift, OpenSSL,
+  and `MBED_DIR` pointing at a built Mbed TLS 2.28 tree or a 4.1 prefix.
+
+The legacy shared-passphrase targets are retained for existing installs.
+The Newhaven 2.1 targets use Bluetooth; the Wi-Fi experiment is not included.
+Local trust inputs and app signing are supplied separately and must not be
+committed. This is source for review, not a device image or rollout procedure.
+
 Local-only Bluetooth control for a D5-Evo gate opener. An ESP32 exposes a
 small BLE service, validates an optional challenge-response unlock, and pulses
 one relay wired across the D5-Evo `PED` and `COM` dry-contact input. The Android

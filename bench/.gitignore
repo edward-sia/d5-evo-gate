@@ -1,0 +1,6 @@
+.local*
+android/build/
+iphone/**/xcuserdata/
+iphone/**/*.xcuserstate
+android/.gradle/
+android/local.properties
