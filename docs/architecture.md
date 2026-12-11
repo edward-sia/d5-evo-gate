@@ -59,8 +59,7 @@ flowchart TB
     Firmware --> MainCpp["src/main.cpp"]
     Firmware --> AppConfig["include/app_config.h"]
     Firmware --> PlatformIO["platformio.ini"]
-    Firmware --> RosterLib["lib/access_roster (2.1, not wired in)"]
-    Firmware --> RosterNvs["lib/access_roster_nvs"]
+    Firmware --> GateAccess["lib/gate_access (2.1, not wired in)"]
     Firmware --> HostTests["test/ native unit tests"]
 
     Android --> MainActivity["MainActivity.kt"]
@@ -245,18 +244,31 @@ Xcode project.
 ## Access Roster (Newhaven 2.1, in progress)
 
 Newhaven 2.1 replaces the shared passphrase with one key per phone. The first
-piece is the roster library in `lib/access_roster/`. The current firmware does
-not use it yet. The BLE and TLS transport that will call it comes later.
+piece is the library in `lib/gate_access/`. The current firmware does not use
+it yet. The BLE and TLS transport that will call it comes later.
+
+The library has three layers. Each layer includes only the layers below it.
 
 ```mermaid
 flowchart LR
-    Handler["Request handler (later)"] --> Registry["AccessRegistry"]
-    Registry --> Roster["Roster: rules, no I/O"]
-    Registry --> Codec["roster_codec: version 1 bytes"]
-    Registry --> Port["RosterStore port"]
-    Port --> Nvs["NvsRosterStore: gate_access partition"]
-    Port --> Memory["Test stores"]
+    Handler["Request handler (later)"] --> Registry
+    subgraph application
+        Registry["AccessRegistry"] --> Port["RosterRepository port"]
+    end
+    subgraph domain
+        Roster["Roster, Device, labels: rules, no I/O"]
+    end
+    subgraph infrastructure
+        Nvs["NvsRosterRepository: gate_access partition"] --> Codec["roster_codec: version 1 bytes"]
+    end
+    Registry --> Roster
+    Nvs -. implements .-> Port
+    Codec --> Roster
 ```
+
+The roster stores each phone's ID, label and unit. It does not store the
+phone's certificate. The TLS layer will hash the certificate a phone presents
+and look up that ID.
 
 Roster rules:
 
@@ -287,7 +299,7 @@ Only an explicit USB erase makes the gate ready for a new Owner.
 | Area changed | Minimum command | Extra verification |
 | --- | --- | --- |
 | Firmware | `pio run -e esp32-usb-c-38pin` | Bench relay click test; supervised gate test before live use. |
-| `lib/` access roster | `pio test -e native` | ESP32 compile once the firmware includes it. |
+| `lib/gate_access` | `pio test -e native` | ESP32 compile once the firmware includes it. |
 | Android | `cd android-app && ./gradlew testDebugUnitTest --tests com.newhaven.gate.BlePermissionPolicyTest && ./gradlew assembleDebug` | Real Android BLE scan/connect/auth/trigger test. |
 | iOS | `xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build` | Real iPhone BLE scan/connect/auth/trigger test. |
 | Docs only | `rg` consistency checks | Confirm diagrams match code paths. |

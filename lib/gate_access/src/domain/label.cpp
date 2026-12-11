@@ -1,6 +1,7 @@
-#include "device.h"
+#include "domain/label.h"
 
-#include <cstring>
+#include <stdint.h>
+#include <string.h>
 
 namespace gate_access {
 namespace {
@@ -13,8 +14,6 @@ bool isForbidden(uint32_t codePoint) {
   return control || bidi;
 }
 
-// Reads one UTF-8 sequence starting at `text[i]` and advances `i`.
-// Returns false for malformed, overlong or surrogate encodings.
 bool nextCodePoint(const uint8_t* text, size_t length, size_t& i, uint32_t& codePoint) {
   const uint8_t lead = text[i++];
   size_t trailing;
@@ -47,17 +46,10 @@ bool nextCodePoint(const uint8_t* text, size_t length, size_t& i, uint32_t& code
 
 }  // namespace
 
-bool isZero(const DeviceId& id) {
-  for (uint8_t b : id) {
-    if (b) return false;
-  }
-  return true;
-}
-
-bool isValidText(const char* text, size_t maxBytes, bool required) {
+bool isValidLabel(const char* text, size_t maxBytes, bool required) {
   if (!text) return false;
   const void* end = memchr(text, 0, maxBytes + 1);
-  if (!end) return false;  // Longer than maxBytes.
+  if (!end) return false;
   const size_t length = static_cast<const char*>(end) - text;
   if (length == 0) return !required;
   if (text[0] == ' ' || text[length - 1] == ' ') return false;
@@ -69,34 +61,6 @@ bool isValidText(const char* text, size_t maxBytes, bool required) {
     if (!nextCodePoint(bytes, length, i, codePoint) || isForbidden(codePoint)) return false;
   }
   return true;
-}
-
-bool isValidDevice(const Device& device) {
-  return !isZero(device.id) && device.certificateSize > 0 &&
-         device.certificateSize <= kMaxCertificateBytes &&
-         isValidText(device.label, kMaxLabelBytes, true) &&
-         isValidText(device.unit, kMaxUnitBytes, false);
-}
-
-bool sameDevice(const Device& a, const Device& b) {
-  return a.id == b.id && a.certificateSize == b.certificateSize &&
-         memcmp(a.certificate, b.certificate, a.certificateSize) == 0 &&
-         strcmp(a.label, b.label) == 0 && strcmp(a.unit, b.unit) == 0;
-}
-
-bool makeDevice(const DeviceId& id, const uint8_t* certificate, size_t certificateSize,
-                const char* label, const char* unit, Device& out) {
-  out = Device();
-  if (!certificate || certificateSize == 0 || certificateSize > kMaxCertificateBytes ||
-      !isValidText(label, kMaxLabelBytes, true) || !isValidText(unit, kMaxUnitBytes, false)) {
-    return false;
-  }
-  out.id = id;
-  out.certificateSize = static_cast<uint16_t>(certificateSize);
-  memcpy(out.certificate, certificate, certificateSize);
-  strcpy(out.label, label);
-  strcpy(out.unit, unit);
-  return isValidDevice(out);
 }
 
 }  // namespace gate_access
