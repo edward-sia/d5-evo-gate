@@ -9,7 +9,7 @@ State state;
 using fake_nvs::state;
 
 namespace {
-const esp_err_t kNotFound = 0x105;  // ESP_ERR_NOT_FOUND
+const esp_err_t kNotFound = 0x105;
 const nvs_handle_t kHandle = 1;
 }  // namespace
 

@@ -1,7 +1,5 @@
 #pragma once
-// Host stand-in for the subset of ESP-IDF NVS used by NvsRosterStore.
-// Names, types and error codes match ESP-IDF 4.4. Behaviour lives in
-// test/test_nvs_roster_store/fake_nvs.cpp.
+
 #include <stddef.h>
 #include <stdint.h>
 

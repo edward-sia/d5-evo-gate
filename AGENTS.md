@@ -10,8 +10,8 @@ that authenticate and write commands.
 ## Fast Map
 
 - Root firmware: `src/main.cpp`, `include/app_config.h`, `include/app_config_local.example.h`, `platformio.ini`
-- 2.1 access roster library: `lib/access_roster/src/`, `lib/access_roster_nvs/src/`
-- Host unit tests: `test/test_*/`, fake ESP-IDF NVS headers in `test/fake_idf/`
+- 2.1 access library: `lib/gate_access/src/` (`domain/`, `application/`, `infrastructure/`)
+- Host unit tests: `test/<layer>/test_*/`, shared helpers in `test/support/`, fake ESP-IDF NVS headers in `test/fake_idf/`
 - Android app: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - Android resources: `android-app/app/src/main/res/`
 - iPhone app: `ios-app/D5EvoBleGate/GateBLEManager.swift`, `ios-app/D5EvoBleGate/ContentView.swift`
@@ -53,15 +53,18 @@ that authenticate and write commands.
 - cooldown and auth lockout state
 - serial startup summary
 
-`lib/access_roster/` is the start of Newhaven 2.1 per-phone access. It is not
-used by `src/main.cpp` yet. It owns:
+`lib/gate_access/` is the start of Newhaven 2.1 per-phone access. It is not
+used by `src/main.cpp` yet. Each folder is one layer:
 
-- `Roster`: one Owner and up to 16 tenant phones, and the rules for changing them. No I/O.
-- `roster_codec`: the saved byte format, version 1. A damaged record decodes to an empty roster.
-- `AccessRegistry`: keeps the in-memory roster equal to the saved copy. A failed save reloads the saved copy.
-- `RosterStore`: the storage port. `lib/access_roster_nvs/` implements it with one NVS blob.
+- `domain/`: `Roster` (one Owner, up to 16 tenants, and the rules for changing them), `Device`, `DeviceId` and label rules. No I/O.
+- `application/`: `AccessRegistry` keeps the in-memory roster equal to the saved copy. A failed save reloads the saved copy. `RosterRepository` is the storage port it calls.
+- `infrastructure/`: `roster_codec` is the saved byte format, version 1. `NvsRosterRepository` saves it as one blob in the `gate_access` NVS partition.
 
 Keep these rules when changing it:
+
+- Includes point down only: `infrastructure` may include `application` and `domain`, `application` may include `domain`, and `domain` includes neither.
+- Put each test in the folder of the layer it tests, and include the header of the code under test directly. PlatformIO only links the library when a test file names one of its headers.
+- Keep comments out of the code unless a line would mislead without one. Names and tests carry the meaning.
 
 - Only the Owner changes the roster. Replacing the Owner needs a USB erase.
 - Repeating a request that already holds returns `Ok` and writes nothing.
