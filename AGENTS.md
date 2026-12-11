@@ -22,6 +22,10 @@ that authenticate and write commands.
 ## Hard Invariants
 
 - The supported command is pedestrian access through D5-Evo `PED` and `COM`.
+- One supported hardware path: 38-pin ESP32 USB-C board, LM2596 buck regulator, 5V optocoupled relay.
+- Relay control stays on `GPIO23`.
+- Mobile apps write `PED`. Firmware also still accepts the legacy `TRIGGER` command.
+- A stale BLE client must not be able to hold the controller indefinitely.
 - Do not add gate-position sensing, `FRX`, `Status` input, or alternate board support unless explicitly requested.
 - Keep relay control momentary.
 - Keep the default relay polarity active-high unless bench evidence shows the relay is energized at idle.
@@ -29,7 +33,7 @@ that authenticate and write commands.
 - Keep the firmware, Android, and iOS BLE UUIDs in sync.
 - Keep the auth label `D5-EVO-AUTH-V1|` and `2048` hash rounds in sync across firmware, Android, and iOS.
 - Never commit real passphrases or generated local secret files.
-- When changing behavior, update README, AGENTS, CLAUDE, and docs as part of the same work.
+- When changing behavior, update README, AGENTS, and docs as part of the same work.
 
 ## Code Style And Language Preference
 
@@ -124,9 +128,11 @@ When behavior changes, update all applicable docs:
 
 - root `README.md` for human setup and operation
 - root `AGENTS.md` for agent execution guidance
-- root `CLAUDE.md` for Claude-specific guidance
 - `docs/architecture.md` for system, protocol, and state diagrams
-- subproject README/AGENTS/CLAUDE files when Android or iOS behavior changes
+- subproject README and AGENTS files when Android or iOS behavior changes
+
+AGENTS.md is the only agent guide to maintain. Each `CLAUDE.md` is a one-line
+`@AGENTS.md` import so Claude Code loads the same guide. Do not add content to it.
 
 ## Verification Expectations
 
@@ -134,6 +140,16 @@ When behavior changes, update all applicable docs:
 - Firmware changes: build with PlatformIO and, if hardware is available, bench-test the relay before live wiring.
 - `lib/` changes: run `pio test -e native`.
 - Android changes: build `assembleDebug`; test on a BLE-capable phone when touching permissions, scanning, GATT, or auth.
+- Android permission changes: run the focused `BlePermissionPolicyTest` plus `assembleDebug` before phone testing.
 - iOS changes: build with Xcode; test on a real iPhone for BLE behavior.
 
 Always state clearly when hardware verification was not performed.
+
+## Local Secrets
+
+These files are ignored. Do not print or commit real values from them:
+
+- `include/app_config_local.h`
+- `android-app/gate.local.properties`
+- `android-app/local.properties`
+- `ios-app/D5EvoBleGate/Config/LocalSecrets.xcconfig`

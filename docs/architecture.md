@@ -77,7 +77,6 @@ flowchart TB
 
     Docs --> Readme["README.md"]
     Docs --> Agents["AGENTS.md"]
-    Docs --> Claude["CLAUDE.md"]
     Docs --> Architecture["docs/architecture.md"]
 ```
 
