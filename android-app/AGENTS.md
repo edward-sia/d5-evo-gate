@@ -9,7 +9,12 @@ ESP32 firmware, not an authority for relay timing or safety behavior.
 
 - `app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - `app/src/main/java/com/newhaven/gate/BlePermissionPolicy.java`
+- `app/src/test/java/com/newhaven/gate/BlePermissionPolicyTest.java`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/layout/activity_main.xml`
+- `app/src/main/res/values/strings.xml`
 - `app/src/main/res/mipmap-*/ic_launcher*.png`
+- `app/build.gradle.kts`
 
 `MainActivity.kt` owns permissions, BLE scanning, `BluetoothGatt`,
 characteristic reads and writes, the serialized operation queue, auth signing,
@@ -38,3 +43,6 @@ runtime permission split testable.
 
 Run from `android-app/`. For BLE behavior changes, also test on a real BLE-capable
 Android phone.
+
+When auth logic changes, compare the algorithm with root `src/main.cpp` and
+`ios-app/D5EvoBleGate/GateBLEManager.swift`.

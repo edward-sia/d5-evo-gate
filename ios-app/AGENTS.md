@@ -9,6 +9,7 @@ and writes commands; it does not own physical relay behavior.
 
 - `D5EvoBleGate/GateBLEManager.swift`
 - `D5EvoBleGate/ContentView.swift`
+- `D5EvoBleGate/Info.plist`
 - `D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/`
 - `D5EvoBleGate/Config/Common.xcconfig`
 - `D5EvoBleGate/Config/LocalSecrets.example.xcconfig`
@@ -19,6 +20,7 @@ and writes commands; it does not own physical relay behavior.
 - Write `PED` for the pedestrian trigger.
 - Keep the auth algorithm identical to firmware and Android.
 - Keep CoreBluetooth operations serialized through the manager queue.
+- Keep `ContentView` focused on presentation. BLE and auth state stay in `GateBLEManager`.
 - Disconnect when the app scene leaves the foreground so backgrounded phones release the gate.
 - Keep local passphrase config in ignored `D5EvoBleGate/Config/LocalSecrets.xcconfig`.
 - Keep app icons in `Assets.xcassets` and selected by the Xcode project.
@@ -30,3 +32,6 @@ xcodebuild -project D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimul
 ```
 
 Run from `ios-app/`. For BLE behavior changes, also test on a real iPhone.
+
+When auth logic changes, compare the algorithm with root `src/main.cpp` and
+`android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`.

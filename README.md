@@ -43,7 +43,7 @@ The firmware assumes:
 | `ios-app/D5EvoBleGate/Assets.xcassets/AppIcon.appiconset/` | iPhone and iPad app icon assets. |
 | `docs/architecture.md` | Human-readable architecture, protocol, and flow diagrams. |
 | `AGENTS.md` | Agent-oriented project guide and invariants. |
-| `CLAUDE.md` | Claude-oriented project guide mirroring the agent expectations. |
+| `CLAUDE.md` | One-line `@AGENTS.md` import so Claude Code loads `AGENTS.md`. Not maintained separately. |
 
 ## System Overview
 
