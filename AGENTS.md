@@ -7,17 +7,8 @@ change as safety-sensitive even when it looks like a small UI or docs edit. The
 firmware is the source of truth for physical behavior; mobile apps are clients
 that authenticate and write commands.
 
-## Fast Map
-
-- Root firmware: `src/main.cpp`, `include/app_config.h`, `include/app_config_local.example.h`, `platformio.ini`
-- 2.1 access library: `lib/gate_access/src/` (`domain/`, `application/`, `infrastructure/`)
-- Host unit tests: `test/<layer>/test_*/`, shared helpers in `test/support/`, fake ESP-IDF NVS headers in `test/fake_idf/`
-- Android app: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
-- Android resources: `android-app/app/src/main/res/`
-- iPhone app: `ios-app/D5EvoBleGate/GateBLEManager.swift`, `ios-app/D5EvoBleGate/ContentView.swift`
-- iOS app assets: `ios-app/D5EvoBleGate/Assets.xcassets/`
-- iOS config: `ios-app/D5EvoBleGate/Config/`
-- Human architecture docs: `docs/architecture.md`
+Android rules live in `android-app/AGENTS.md`. iOS rules live in
+`ios-app/AGENTS.md`. `README.md` has the repository map.
 
 ## Hard Invariants
 
@@ -30,10 +21,17 @@ that authenticate and write commands.
 - Keep relay control momentary.
 - Keep the default relay polarity active-high unless bench evidence shows the relay is energized at idle.
 - Keep firmware relay timing and cooldown authoritative.
-- Keep the firmware, Android, and iOS BLE UUIDs in sync.
-- Keep the auth label `D5-EVO-AUTH-V1|` and `2048` hash rounds in sync across firmware, Android, and iOS.
 - Never commit real passphrases or generated local secret files.
 - When changing behavior, update README, AGENTS, and docs as part of the same work.
+
+## Values Shared Across Firmware And Apps
+
+The BLE UUIDs, the auth label `D5-EVO-AUTH-V1|` and the `2048` hash rounds
+must match in all three places. Change them together:
+
+- firmware: `include/app_config.h` (UUIDs) and `src/main.cpp` (auth)
+- Android: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
+- iOS: `ios-app/D5EvoBleGate/GateBLEManager.swift`
 
 ## Code Style And Language Preference
 
@@ -43,37 +41,20 @@ that authenticate and write commands.
 
 ## Firmware Notes
 
-`src/main.cpp` owns:
-
-- BLE service/characteristic creation
-- challenge generation with `esp_fill_random`
-- SHA-256 auth response validation
-- idle BLE client timeout and disconnect recovery
-- relay pulse start/end
-- cooldown and auth lockout state
-- serial startup summary
+`include/app_config_local.h` is included only when it exists. It overrides the
+shared defaults in `include/app_config.h`.
 
 `lib/gate_access/` is the start of Newhaven 2.1 per-phone access. It is not
-used by `src/main.cpp` yet. Each folder is one layer:
+used by `src/main.cpp` yet. Keep these rules when changing it:
 
-- `domain/`: `Roster` (one Owner, up to 16 tenants, and the rules for changing them), `Device`, `DeviceId` and label rules. No I/O.
-- `application/`: `AccessRegistry` keeps the in-memory roster equal to the saved copy. A failed save reloads the saved copy. `RosterRepository` is the storage port it calls.
-- `infrastructure/`: `roster_codec` is the saved byte format, version 1. `NvsRosterRepository` saves it as one blob in the `gate_access` NVS partition.
-
-Keep these rules when changing it:
-
-- Includes point down only: `infrastructure` may include `application` and `domain`, `application` may include `domain`, and `domain` includes neither.
-- Put each test in the folder of the layer it tests, and include the header of the code under test directly. PlatformIO only links the library when a test file names one of its headers.
+- Each folder is one layer. Includes point down only: `infrastructure` may include `application` and `domain`, `application` may include `domain`, and `domain` includes neither.
+- Put each test in `test/<layer>/test_*/` and include the header of the code under test directly. PlatformIO only links the library when a test file names one of its headers.
 - Keep comments out of the code unless a line would mislead without one. Names and tests carry the meaning.
-
 - Only the Owner changes the roster. Replacing the Owner needs a USB erase.
 - Repeating a request that already holds returns `Ok` and writes nothing.
 - A damaged or unreadable roster gives every phone no role. It never turns into a blank, provisionable gate on its own.
-- The libraries must build on the host with `-std=c++11 -Wall -Wextra -Werror` and on the ESP32 Arduino toolchain.
+- The library must build on the host with `-std=c++11 -Wall -Wextra -Werror` and on the ESP32 Arduino toolchain.
 - Do not name a C++ namespace `access`. It clashes with POSIX `access()` on the ESP32 toolchain.
-
-Local firmware config is included through `include/app_config_local.h` when
-present. The shared defaults live in `include/app_config.h`.
 
 Relevant checks:
 
@@ -82,47 +63,6 @@ pio run -e esp32-usb-c-38pin
 pio test -e native
 pio run -e esp32-usb-c-38pin -t upload --upload-port /dev/cu.usbserial-XXXX
 pio device monitor -p /dev/cu.usbserial-XXXX -b 115200
-```
-
-## Android Notes
-
-`MainActivity.kt` is intentionally self-contained. It owns:
-
-- runtime Bluetooth permissions
-- BLE scan filtered by service UUID
-- `BluetoothGatt` connection and service discovery
-- a serialized GATT operation queue
-- local auth response calculation
-- compact status presentation
-
-Android 12+ uses `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT`; Android 11 and older
-use `ACCESS_FINE_LOCATION` for BLE scanning. Guard direct BLE API calls so a
-denied or revoked permission cannot crash the app.
-
-Local Android auto-auth config is read from ignored `android-app/gate.local.properties`.
-Launcher icons live in `android-app/app/src/main/res/mipmap-*` and are declared
-from `AndroidManifest.xml`.
-
-Relevant check:
-
-```bash
-cd android-app && ./gradlew testDebugUnitTest --tests com.newhaven.gate.BlePermissionPolicyTest
-cd android-app && ./gradlew assembleDebug
-```
-
-## iOS Notes
-
-`GateBLEManager.swift` owns BLE and auth state. `ContentView.swift` is the SwiftUI
-presentation layer.
-
-Local iOS auto-auth config is read from ignored
-`ios-app/D5EvoBleGate/Config/LocalSecrets.xcconfig` through `Info.plist`.
-App icons live in `ios-app/D5EvoBleGate/Assets.xcassets/AppIcon.appiconset`.
-
-Relevant check:
-
-```bash
-xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build
 ```
 
 ## Documentation Requirements
@@ -142,9 +82,7 @@ AGENTS.md is the only agent guide to maintain. Each `CLAUDE.md` is a one-line
 - Docs-only changes: run text-level checks such as `rg` to verify names, UUIDs, and commands are consistent.
 - Firmware changes: build with PlatformIO and, if hardware is available, bench-test the relay before live wiring.
 - `lib/` changes: run `pio test -e native`.
-- Android changes: build `assembleDebug`; test on a BLE-capable phone when touching permissions, scanning, GATT, or auth.
-- Android permission changes: run the focused `BlePermissionPolicyTest` plus `assembleDebug` before phone testing.
-- iOS changes: build with Xcode; test on a real iPhone for BLE behavior.
+- Android and iOS changes: see the check in each subproject AGENTS.md.
 
 Always state clearly when hardware verification was not performed.
 
