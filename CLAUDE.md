@@ -24,6 +24,9 @@ clients only.
 - Firmware config: `include/app_config.h`
 - Firmware local template: `include/app_config_local.example.h`
 - PlatformIO profile: `platformio.ini`
+- 2.1 access roster (not wired into the firmware yet): `lib/access_roster/src/`
+- 2.1 roster NVS storage: `lib/access_roster_nvs/src/nvs_roster_store.cpp`
+- Host unit tests: `test/test_*/`, with fake NVS headers in `test/fake_idf/`
 - Android BLE app: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - Android permission policy: `android-app/app/src/main/java/com/newhaven/gate/BlePermissionPolicy.java`
 - Android launcher icons: `android-app/app/src/main/res/mipmap-*/ic_launcher*.png`
@@ -38,6 +41,7 @@ clients only.
 
 ```bash
 pio run -e esp32-usb-c-38pin
+pio test -e native
 cd android-app && ./gradlew testDebugUnitTest --tests com.newhaven.gate.BlePermissionPolicyTest
 cd android-app && ./gradlew assembleDebug
 xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build
@@ -45,6 +49,7 @@ xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iph
 
 Use the command that matches the subsystem changed. For BLE and relay behavior,
 software builds are not enough; call out when physical bench testing was not run.
+For changes under `lib/`, run `pio test -e native`.
 For Android permission changes, run the focused `BlePermissionPolicyTest` plus
 the debug build before phone testing.
 
