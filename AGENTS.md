@@ -10,6 +10,8 @@ that authenticate and write commands.
 ## Fast Map
 
 - Root firmware: `src/main.cpp`, `include/app_config.h`, `include/app_config_local.example.h`, `platformio.ini`
+- 2.1 access roster library: `lib/access_roster/src/`, `lib/access_roster_nvs/src/`
+- Host unit tests: `test/test_*/`, fake ESP-IDF NVS headers in `test/fake_idf/`
 - Android app: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
 - Android resources: `android-app/app/src/main/res/`
 - iPhone app: `ios-app/D5EvoBleGate/GateBLEManager.swift`, `ios-app/D5EvoBleGate/ContentView.swift`
@@ -47,6 +49,22 @@ that authenticate and write commands.
 - cooldown and auth lockout state
 - serial startup summary
 
+`lib/access_roster/` is the start of Newhaven 2.1 per-phone access. It is not
+used by `src/main.cpp` yet. It owns:
+
+- `Roster`: one Owner and up to 16 tenant phones, and the rules for changing them. No I/O.
+- `roster_codec`: the saved byte format, version 1. A damaged record decodes to an empty roster.
+- `AccessRegistry`: keeps the in-memory roster equal to the saved copy. A failed save reloads the saved copy.
+- `RosterStore`: the storage port. `lib/access_roster_nvs/` implements it with one NVS blob.
+
+Keep these rules when changing it:
+
+- Only the Owner changes the roster. Replacing the Owner needs a USB erase.
+- Repeating a request that already holds returns `Ok` and writes nothing.
+- A damaged or unreadable roster gives every phone no role. It never turns into a blank, provisionable gate on its own.
+- The libraries must build on the host with `-std=c++11 -Wall -Wextra -Werror` and on the ESP32 Arduino toolchain.
+- Do not name a C++ namespace `access`. It clashes with POSIX `access()` on the ESP32 toolchain.
+
 Local firmware config is included through `include/app_config_local.h` when
 present. The shared defaults live in `include/app_config.h`.
 
@@ -54,6 +72,7 @@ Relevant checks:
 
 ```bash
 pio run -e esp32-usb-c-38pin
+pio test -e native
 pio run -e esp32-usb-c-38pin -t upload --upload-port /dev/cu.usbserial-XXXX
 pio device monitor -p /dev/cu.usbserial-XXXX -b 115200
 ```
@@ -113,6 +132,7 @@ When behavior changes, update all applicable docs:
 
 - Docs-only changes: run text-level checks such as `rg` to verify names, UUIDs, and commands are consistent.
 - Firmware changes: build with PlatformIO and, if hardware is available, bench-test the relay before live wiring.
+- `lib/` changes: run `pio test -e native`.
 - Android changes: build `assembleDebug`; test on a BLE-capable phone when touching permissions, scanning, GATT, or auth.
 - iOS changes: build with Xcode; test on a real iPhone for BLE behavior.
 

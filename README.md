@@ -33,7 +33,10 @@ The firmware assumes:
 | `src/main.cpp` | ESP32 Arduino firmware: BLE service, auth protocol, relay timing, status updates. |
 | `include/app_config.h` | Shared firmware defaults and BLE UUIDs. |
 | `include/app_config_local.example.h` | Local firmware secret/config template. Copy to ignored `app_config_local.h`. |
-| `platformio.ini` | PlatformIO build profile for the 38-pin ESP32 board. |
+| `platformio.ini` | PlatformIO build profile for the 38-pin ESP32 board, plus the `native` host test environment. |
+| `lib/access_roster/` | Newhaven 2.1 access roster: which phones may use the gate, and the saved format. No I/O. Not used by `src/main.cpp` yet. |
+| `lib/access_roster_nvs/` | Saves the 2.1 roster in its own NVS partition on the ESP32. |
+| `test/` | Host unit tests for the `lib/` code. `test/fake_idf/` stands in for the ESP-IDF NVS headers. |
 | `android-app/` | Native Android BLE app using Kotlin, AndroidX, and Material components. |
 | `android-app/app/src/main/res/mipmap-*/` | Android launcher icon PNGs. |
 | `ios-app/` | Native iPhone BLE app using SwiftUI, CoreBluetooth, and CryptoKit. |
@@ -254,10 +257,14 @@ Use the smallest relevant check for the subsystem you touched:
 
 ```bash
 pio run -e esp32-usb-c-38pin
+pio test -e native
 cd android-app && ./gradlew testDebugUnitTest --tests com.newhaven.gate.BlePermissionPolicyTest
 cd android-app && ./gradlew assembleDebug
 xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build
 ```
+
+`pio test -e native` runs the access roster tests on the host. It needs no
+board and no local secrets.
 
 Hardware behavior still needs a bench relay test and, later, a supervised gate
 test. A successful app build does not prove the relay wiring or D5-Evo behavior.
