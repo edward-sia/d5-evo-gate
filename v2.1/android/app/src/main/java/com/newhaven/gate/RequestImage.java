@@ -7,37 +7,13 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.net.Uri;
-import androidx.core.content.FileProvider;
-import com.google.zxing.BarcodeFormat;
-import com.google.zxing.BinaryBitmap;
-import com.google.zxing.DecodeHintType;
-import com.google.zxing.EncodeHintType;
-import com.google.zxing.RGBLuminanceSource;
 import com.google.zxing.common.BitMatrix;
-import com.google.zxing.common.HybridBinarizer;
-import com.google.zxing.qrcode.QRCodeReader;
-import com.google.zxing.qrcode.QRCodeWriter;
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Collections;
 
 final class RequestImage {
-    static BitMatrix encode(String text) throws Exception {
-        return new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 1024, 1024,
-                Collections.singletonMap(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M));
-    }
-
-    static String decode(int width, int height, int[] pixels) throws Exception {
-        var source = new RGBLuminanceSource(width, height, pixels);
-        var image = new BinaryBitmap(new HybridBinarizer(source));
-        return new QRCodeReader().decode(image, Collections.singletonMap(DecodeHintType.TRY_HARDER, true)).getText();
-    }
-
     static Bitmap render(DeviceIdentity identity) throws Exception {
-        BitMatrix matrix = encode(identity.request);
+        BitMatrix matrix = RequestCode.encode(identity.request);
         Bitmap bitmap = Bitmap.createBitmap(1024, 1136, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         canvas.drawColor(Color.WHITE);
@@ -54,19 +30,8 @@ final class RequestImage {
         return bitmap;
     }
 
-    static Uri share(Context context, Bitmap image, String requestId) throws IOException {
-        File dir = new File(context.getCacheDir(), "public-requests");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create request directory.");
-        File output = new File(dir, "newhaven-" + requestId + ".png");
-        try (FileOutputStream file = new FileOutputStream(output)) {
-            if (!image.compress(Bitmap.CompressFormat.PNG, 100, file)) throw new IOException("Cannot save request.");
-        }
-        return FileProvider.getUriForFile(context, context.getPackageName() + ".requests", output);
-    }
-
     static String read(Context context, Uri uri) throws Exception {
         if (!"content".equals(uri.getScheme())) throw new IOException("Choose a saved image.");
-        // Inspect and decode the same bounded bytes, even if the provider changes.
         byte[] bytes;
         try (var stream = context.getContentResolver().openInputStream(uri)) {
             if (stream == null) throw new IOException("Cannot open this image.");
@@ -94,7 +59,7 @@ final class RequestImage {
             if (w > 2049 || h > 2049) throw new IOException("Image too large.");
             int[] pixels = new int[w * h];
             image.getPixels(pixels, 0, w, 0, 0, w, h);
-            return decode(w, h, pixels);
+            return RequestCode.decode(w, h, pixels);
         } finally { image.recycle(); }
     }
 

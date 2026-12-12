@@ -8,7 +8,6 @@ import android.security.keystore.KeyProperties;
 import android.util.AtomicFile;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
@@ -18,7 +17,6 @@ import java.security.PrivateKey;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.security.spec.ECGenParameterSpec;
-import java.util.UUID;
 import javax.security.auth.x500.X500Principal;
 
 final class DeviceIdentity {
@@ -50,40 +48,49 @@ final class DeviceIdentity {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
         X509Certificate gate = certificate(context, "gate.der");
-        String scope = "device-" + AccessProtocol.hex(AccessProtocol.fingerprint(gate.getPublicKey()));
-        SharedPreferences prefs = context.getSharedPreferences("keys", Context.MODE_PRIVATE);
-        String previous = prefs.getString(scope, scope);
-        String alias = replace ? scope + "-" + UUID.randomUUID() : previous;
-        if (!store.containsAlias(alias)) {
-            KeyPairGenerator generator = KeyPairGenerator.getInstance("EC", "AndroidKeyStore");
-            generator.initialize(new KeyGenParameterSpec.Builder(alias,
-                    KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
-                    .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
-                    .setCertificateSubject(new X500Principal("CN=Newhaven Android"))
-                    .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE)
-                    .build());
-            generator.generateKeyPair();
-        }
-        DeviceIdentity identity = new DeviceIdentity(context, store, alias, gate);
-        if (replace && !prefs.edit().putString(scope, alias).commit()) {
-            store.deleteEntry(alias);
-            throw new IOException("Could not save this phone's key selection.");
-        }
-        if (replace && store.containsAlias(previous)) store.deleteEntry(previous);
-        // Public-only USB owner setup export. Rebuild it on every launch after any interrupted write.
-        AtomicFile file = new AtomicFile(new File(context.getFilesDir(), "phone.cer"));
-        FileOutputStream output = file.startWrite();
-        try {
-            output.write(identity.phone.getEncoded());
-            file.finishWrite(output);
-        } catch (Exception error) {
-            file.failWrite(output);
-            throw error;
-        }
-        return identity;
+        String scope = KeySelection.scope(AccessProtocol.fingerprint(gate.getPublicKey()));
+        SharedPreferences keys = context.getSharedPreferences("keys", Context.MODE_PRIVATE);
+        return KeySelection.open(new AndroidKeys(context, store, gate, keys), scope, replace);
     }
 
-    String scope() { return AccessProtocol.hex(gateId) + "-" + AccessProtocol.hex(phoneId); }
+    private record AndroidKeys(Context context, KeyStore store, X509Certificate gate, SharedPreferences keys)
+            implements KeySelection.Store<DeviceIdentity> {
+        public String selected(String scope) { return keys().getString(scope, scope); }
+        public boolean contains(String alias) throws Exception { return store.containsAlias(alias); }
+        public void delete(String alias) throws Exception { store.deleteEntry(alias); }
+        public boolean select(String scope, String alias) { return keys().edit().putString(scope, alias).commit(); }
+
+        public DeviceIdentity load(String alias) throws Exception {
+            return new DeviceIdentity(context, store, alias, gate);
+        }
+
+        public void generate(String alias) throws Exception { generateKey(alias); }
+
+        public void exportCertificate(DeviceIdentity identity) throws Exception {
+            AtomicFile file = new AtomicFile(new File(context.getFilesDir(), "phone.cer"));
+            FileOutputStream output = file.startWrite();
+            try {
+                output.write(identity.phone.getEncoded());
+                file.finishWrite(output);
+            } catch (Exception error) {
+                file.failWrite(output);
+                throw error;
+            }
+        }
+    }
+
+    static void generateKey(String alias) throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC", "AndroidKeyStore");
+        generator.initialize(new KeyGenParameterSpec.Builder(alias,
+                KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
+                .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
+                .setCertificateSubject(new X500Principal("CN=Newhaven Android"))
+                .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE)
+                .build());
+        generator.generateKeyPair();
+    }
+
+    String scope() { return KeySelection.preferences(gateId, phoneId); }
 
     AccessTLS connect(AccessProtocol.Request request) throws Exception {
         return new AccessTLS(key, phone, root, gate, hostname, request);

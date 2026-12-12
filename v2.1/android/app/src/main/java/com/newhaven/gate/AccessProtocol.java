@@ -1,27 +1,17 @@
 package com.newhaven.gate;
 
-import java.io.ByteArrayInputStream;
-import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.security.AlgorithmParameters;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.PublicKey;
-import java.security.cert.CertificateFactory;
-import java.security.cert.X509Certificate;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.ECParameterSpec;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-// The controller authenticates every operation. Roles in responses only select UI.
 final class AccessProtocol {
     static final int VERSION = 3, MAX_TENANTS = 16;
     static final int STATUS = 1, LIST = 2, GRANT = 3, DELETE = 4, PED = 5, SET_ENABLED = 6, SET_LEGACY = 7;
@@ -30,8 +20,7 @@ final class AccessProtocol {
             REVOKED = 5, BUSY = 6, STORAGE = 7, CONFLICT = 8;
     static final int END = 65535;
     static final int MAX_BODY = 4096;
-    private static final int MAX_CERT = 768;
-    private static final String PREFIX = "D5V2.";
+    static final int MAX_CERT = 768;
 
     record Device(byte[] id, boolean enabled, long generation, String label, String unit) {}
     record Enrollment(byte[] certificate, byte[] id) {}
@@ -49,58 +38,11 @@ final class AccessProtocol {
         }
 
         Reply decode(byte[] frame) {
-            try {
-                ByteBuffer in = ByteBuffer.wrap(frame);
-                check(frame.length <= MAX_BODY + 2 && unsignedShort(in) == frame.length - 2);
-                if (unsigned(in) != VERSION) throw new IllegalArgumentException("Update required");
-                check(unsigned(in) == operation);
-                check(new UUID(in.getLong(), in.getLong()).equals(id));
-                long current = Integer.toUnsignedLong(in.getInt());
-                int result = unsigned(in), role = unsigned(in), flags = unsigned(in);
-                check(result <= CONFLICT && role <= DISABLED && flags <= 3);
-                check((flags & 2) == 0 || role == OWNER);
-                long token = in.getLong();
-                int next = END;
-                List<Device> devices = new ArrayList<>();
-                if (result == OK) {
-                    check(current != 0 && role != NONE);
-                    if (role == DISABLED) check(operation == STATUS && token == 0);
-                    else check(validToken(token) && (token >>> 32) <= current);
-                    if (changesAccess() || operation == LIST) check(role == OWNER);
-                    if (operation == PED) {
-                        long previous = ByteBuffer.wrap(bytes).getLong(56);
-                        check(token == previous + 1 && (token >>> 32) == (previous >>> 32));
-                    }
-                    if (changesAccess()) {
-                        boolean canBeUnchanged = operation == SET_ENABLED || operation == SET_LEGACY;
-                        check(current == revision + 1 || (canBeUnchanged && current == revision));
-                    }
-                    if (operation == GRANT) check(MessageDigest.isEqual(target, read(in, 32)));
-                    if (operation == LIST) {
-                        check(revision == 0 || revision == current);
-                        next = unsignedShort(in);
-                        int count = unsigned(in);
-                        check(count <= 4 && cursor + count <= MAX_TENANTS);
-                        check(next == END || (count > 0 && next == cursor + count && next < MAX_TENANTS));
-                        check(cursor == 0 || count > 0);
-                        for (int i = 0; i < count; i++) {
-                            byte[] key = read(in, 32);
-                            int enabled = unsigned(in);
-                            long generation = Integer.toUnsignedLong(in.getInt());
-                            check(!Arrays.equals(key, new byte[32]) && enabled <= 1 && generation > 0 && generation <= current);
-                            devices.add(new Device(key, enabled == 1, generation, readText(in, 48, true), readText(in, 24, false)));
-                        }
-                    }
-                } else check(token == 0);
-                check(!in.hasRemaining());
-                return new Reply(current, result, role, flags, token, next, Collections.unmodifiableList(devices));
-            } catch (BufferUnderflowException | CharacterCodingException error) {
-                throw new IllegalArgumentException("Invalid gate reply.", error);
-            }
+            return ReplyDecoder.decode(this, frame);
         }
     }
 
-    private static boolean validToken(long token) {
+    static boolean validToken(long token) {
         return (token >>> 32) != 0 && (int) token != 0;
     }
 
@@ -177,32 +119,11 @@ final class AccessProtocol {
     }
 
     static String qr(byte[] gate, byte[] certificate) {
-        check(gate.length == 32 && certificate.length > 0 && certificate.length <= MAX_CERT);
-        byte[] payload = ByteBuffer.allocate(32 + certificate.length).put(gate).put(certificate).array();
-        return PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(payload);
+        return EnrollmentCode.qr(gate, certificate);
     }
 
     static Enrollment parseQR(String value, byte[] gate) {
-        if (value == null || value.length() > 1072 || !value.startsWith(PREFIX))
-            throw new IllegalArgumentException("Select a Newhaven access request image.");
-        try {
-            byte[] bytes = Base64.getUrlDecoder().decode(value.substring(PREFIX.length()));
-            check(bytes.length > 32 && bytes.length <= 32 + MAX_CERT);
-            if (!MessageDigest.isEqual(Arrays.copyOf(bytes, 32), gate))
-                throw new IllegalArgumentException("This request belongs to a different gate.");
-            byte[] der = Arrays.copyOfRange(bytes, 32, bytes.length);
-            check(qr(gate, der).equals(value));
-            X509Certificate cert = (X509Certificate) CertificateFactory.getInstance("X.509")
-                    .generateCertificate(new ByteArrayInputStream(der));
-            check(Arrays.equals(cert.getEncoded(), der) && cert.getBasicConstraints() < 0 &&
-                    cert.getSubjectX500Principal().equals(cert.getIssuerX500Principal()));
-            byte[] id = fingerprint(cert.getPublicKey());
-            cert.checkValidity();
-            cert.verify(cert.getPublicKey());
-            return new Enrollment(der, id);
-        } catch (GeneralSecurityException error) {
-            throw new IllegalArgumentException("Invalid or expired phone certificate. Ask for a fresh request.", error);
-        }
+        return EnrollmentCode.parseQR(value, gate);
     }
 
     private static String trimSpaces(String value) {
@@ -212,14 +133,12 @@ final class AccessProtocol {
         return value.substring(start, end);
     }
 
-    // Match firmware and iPhone. Joiners and other non-bidi format characters
-    // are valid in names, including multi-code-point emoji.
     private static boolean forbidden(int c) {
         return Character.isISOControl(c) || c == 0x061c || c == 0x200e || c == 0x200f ||
                 (c >= 0x202a && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069);
     }
 
-    private static byte[] text(String value, int max, boolean required) {
+    static byte[] text(String value, int max, boolean required) {
         byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
         if ((required && value.isEmpty()) || bytes.length > max || !value.equals(trimSpaces(value)) ||
                 !value.equals(new String(bytes, StandardCharsets.UTF_8)) ||
@@ -228,21 +147,7 @@ final class AccessProtocol {
         return bytes;
     }
 
-    private static String readText(ByteBuffer in, int max, boolean required) throws CharacterCodingException {
-        String value = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(read(in, unsigned(in)))).toString();
-        text(value, max, required);
-        return value;
-    }
-
-    private static int unsigned(ByteBuffer in) { return Byte.toUnsignedInt(in.get()); }
-    private static int unsignedShort(ByteBuffer in) { return Short.toUnsignedInt(in.getShort()); }
-    private static byte[] read(ByteBuffer in, int size) {
-        byte[] bytes = new byte[size];
-        in.get(bytes);
-        return bytes;
-    }
-
-    private static void check(boolean valid) {
+    static void check(boolean valid) {
         if (!valid) throw new IllegalArgumentException("Invalid access message.");
     }
 

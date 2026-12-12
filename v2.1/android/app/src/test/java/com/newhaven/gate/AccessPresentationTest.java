@@ -35,7 +35,6 @@ public class AccessPresentationTest {
         AccessState state = new AccessState();
         state.role = OWNER;
         assertFalse(AccessPresentation.canReplaceKey(state, 0, false));
-        // A former Admin can lose the connection before receiving a new role.
         state.clear();
         assertTrue(AccessPresentation.canReplaceKey(state, 0, false));
         assertFalse(AccessPresentation.canReplaceKey(state, 0, true));

@@ -5,8 +5,6 @@ import static com.newhaven.gate.AccessProtocol.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-// Only authenticated responses populate this in-memory view. A list becomes
-// actionable after every page has arrived at the same registry revision.
 final class AccessState {
     private final Map<String, Device> devices = new LinkedHashMap<>();
     int role = NONE;
@@ -51,8 +49,6 @@ final class AccessState {
         return pending == 0 || operation == STATUS || operation == LIST;
     }
 
-    // A later revision could include a delete and re-grant of the same key.
-    // Only report the observed state at the expected transition. Never replay.
     boolean matchesChange(int operation, String target, long previous, boolean enabled) {
         if (!complete() || previous <= 0) return false;
         if (operation == SET_LEGACY) {
@@ -94,25 +90,5 @@ final class AccessState {
             }
             next = reply.next();
         }
-    }
-
-    static String resultMessage(int result) {
-        return switch (result) {
-            case DENIED -> "Access unavailable · Ask your Admin";
-            case STALE -> "Access changed · Check access again";
-            case INVALID -> "Invalid request";
-            case FULL -> "Capacity reached";
-            case REVOKED -> "Key unavailable";
-            case BUSY -> "Gate busy · Check gate";
-            case STORAGE -> "Storage error · Check access";
-            case CONFLICT -> "Conflict · Check access";
-            default -> "Unexpected gate response";
-        };
-    }
-
-    static String uncertain(int operation) {
-        return operation == PED
-                ? "Delivery uncertain. Check the gate before making another request."
-                : "Change unconfirmed · Refresh devices";
     }
 }

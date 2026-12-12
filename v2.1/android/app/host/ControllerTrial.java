@@ -15,8 +15,6 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLHandshakeException;
 
-// Desktop test only. Each exchange starts a new instance of the real controller
-// so enrollment and removal depend on persisted state across process restarts.
 public final class ControllerTrial {
     private static final Path TRUST = Path.of(".gate-local/v2/public");
     private final X509Certificate gate = certificate(TRUST.resolve("gate.der"));

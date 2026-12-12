@@ -7,13 +7,9 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.ParcelUuid;
 import android.location.LocationManager;
-import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-// One instance per attempt. The worker handler serializes GATT, TLS and teardown.
-// Every Bluetooth operation is inside run(), or separately guarded during close.
 @SuppressLint("MissingPermission")
 final class AccessClient extends BluetoothGattCallback {
     private static final UUID SERVICE = UUID.fromString("92021860-b1b9-4554-90bd-579882a31220");
@@ -24,13 +20,18 @@ final class AccessClient extends BluetoothGattCallback {
     private final Handler worker;
     private final Consumer<Outcome> finished;
     private final AccessProtocol.Request request;
-    record Outcome(AccessProtocol.Reply receipt, String error, boolean uncertain) {}
-    private final ArrayDeque<byte[]> writes = new ArrayDeque<>();
+    record Outcome(AccessProtocol.Reply receipt, String error, boolean uncertain) {
+        static Outcome finish(AccessProtocol.Request request, AccessProtocol.Reply receipt, String message,
+                              boolean consumedByTls) {
+            return new Outcome(receipt, message, receipt == null && request.needsReceipt() && consumedByTls);
+        }
+    }
+    private final GattFrames frames = new GattFrames();
     private final GateDiscovery discovery;
     private BluetoothGatt gatt;
     private BluetoothGattCharacteristic input;
     private AccessTLS tls;
-    private int limit, sending = 1, receiving = 1;
+
     private boolean closed, discovering, writing, subscribed;
     private volatile boolean cancelled;
     private final Runnable scanTimeout = () -> finish("Gate unavailable. Move closer and check that the controller supports device access.");
@@ -42,7 +43,6 @@ final class AccessClient extends BluetoothGattCallback {
         this.discovery = discovery;
         this.finished = finished;
         this.request = request;
-        limit = 244;
     }
 
     int operation() { return request.operation(); }
@@ -114,8 +114,7 @@ final class AccessClient extends BluetoothGattCallback {
     private void discover(BluetoothGatt device, int available) {
         if (discovering) return;
         discovering = true;
-        limit = Math.min(limit, available);
-        require(limit >= 20 && device.discoverServices(), "Cannot start discovery.");
+        require(frames.negotiate(available) && device.discoverServices(), "Cannot start discovery.");
     }
 
     @Override public void onServicesDiscovered(BluetoothGatt device, int status) {
@@ -140,27 +139,19 @@ final class AccessClient extends BluetoothGattCallback {
         run(() -> {
             require(!subscribed && status == 0 && CCC.equals(descriptor.getUuid()), "Subscription rejected.");
             subscribed = true;
-            writes.add(new byte[]{0, 0, (byte) limit});
+            frames.subscribe();
             enqueue(tls.receive(new byte[0]));
         });
     }
 
     private void enqueue(byte[] bytes) {
-        for (int offset = 0; offset < bytes.length; offset += limit - 2) {
-            require(sending < 65535 && writes.size() < 512, "Output limit exceeded.");
-            int size = Math.min(limit - 2, bytes.length - offset);
-            byte[] frame = new byte[size + 2];
-            frame[0] = (byte) (sending >> 8);
-            frame[1] = (byte) sending++;
-            System.arraycopy(bytes, offset, frame, 2, size);
-            writes.add(frame);
-        }
+        frames.enqueue(bytes);
         sendNext();
     }
 
     private void sendNext() {
-        if (cancelled || writing || writes.isEmpty()) return;
-        byte[] frame = writes.remove();
+        if (cancelled || writing || frames.isEmpty()) return;
+        byte[] frame = frames.remove();
         int type = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
         if (Build.VERSION.SDK_INT >= 33) writing = gatt.writeCharacteristic(input, frame, type) == BluetoothStatusCodes.SUCCESS;
         else {
@@ -188,16 +179,12 @@ final class AccessClient extends BluetoothGattCallback {
 
     private void receive(BluetoothGattCharacteristic channel, byte[] bytes) {
         run(() -> {
-            require(subscribed && OUTPUT.equals(channel.getUuid()) && bytes != null &&
-                    bytes.length >= 3 && bytes.length <= limit, "Invalid indication.");
-            int sequence = (Byte.toUnsignedInt(bytes[0]) << 8) | Byte.toUnsignedInt(bytes[1]);
-            require(sequence == receiving++, "Out-of-order indication.");
-            enqueue(tls.receive(Arrays.copyOfRange(bytes, 2, bytes.length)));
+            byte[] payload = frames.payload(subscribed && OUTPUT.equals(channel.getUuid()), bytes);
+            enqueue(tls.receive(payload));
             if (tls.receipt() != null) finish(null);
         });
     }
 
-    // Stop future GATT writes immediately, even with an outstanding worker callback.
     void cancel() {
         cancelled = true;
         worker.post(() -> finish("Connection closed."));
@@ -210,12 +197,12 @@ final class AccessClient extends BluetoothGattCallback {
         worker.removeCallbacks(timeout);
         try { if (gatt != null) gatt.disconnect(); } catch (RuntimeException ignored) {}
         try { if (gatt != null) gatt.close(); } catch (RuntimeException ignored) {}
-        writes.clear();
+        frames.clear();
         AccessProtocol.Reply receipt = tls == null ? null : tls.receipt();
-        boolean uncertain = receipt == null && request.needsReceipt() && tls != null && tls.sent();
+        Outcome outcome = Outcome.finish(request, receipt, message, tls != null && tls.sent());
         tls = null;
         if (receipt != null && !cancelled) discovery.idle();
         else discovery.stop();
-        finished.accept(new Outcome(receipt, message, uncertain));
+        finished.accept(outcome);
     }
 }
