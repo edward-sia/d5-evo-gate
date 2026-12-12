@@ -1,0 +1,940 @@
+// !$*UTF8*$!
+{
+	classes = {
+	};
+	objectVersion = 56;
+	archiveVersion = 1;
+	objects = {
+		0276C79699DCCF89F6707834 = {
+			isa = PBXBuildFile;
+			fileRef = F123CA0DF39AFE7183107B11;
+		};
+		1138520F182F95DC7037E4A8 = {
+			isa = PBXBuildFile;
+			fileRef = 19682D994097610F4237067E;
+		};
+		17023D2101447D1D8FA575C3 = {
+			isa = PBXBuildFile;
+			fileRef = 2DE4EBDEECC12B652D1CB243;
+		};
+		1AE933AD78FA6DBBE06131C6 = {
+			isa = PBXBuildFile;
+			fileRef = 38292B62BD34967AD292EDA1;
+		};
+		1EC20A8F054002C688ACA631 = {
+			isa = PBXBuildFile;
+			fileRef = 22F8562A18CE48DF7A1F5BFA;
+		};
+		2258B6A631A9FBF4078F6DB6 = {
+			isa = PBXBuildFile;
+			fileRef = 9FFD736BD1A28D0A9CDADFBA;
+		};
+		27B48A42148108508B547556 = {
+			isa = PBXBuildFile;
+			fileRef = FE3A6377FF30E3B767D2DDA7;
+		};
+		2B4420B8F1C8800B1F62BA3B = {
+			isa = PBXBuildFile;
+			fileRef = EDCDD2E557AB950253C58C0E;
+		};
+		336DD01698654B9F6935FF04 = {
+			isa = PBXBuildFile;
+			fileRef = 5A66CCF82784ADBCB456C6B3;
+		};
+		4696E821B17670EB551A45DF = {
+			isa = PBXBuildFile;
+			fileRef = E866F69464952BA28BE68D1C;
+		};
+		473AE66FF983E3C389831BE4 = {
+			isa = PBXBuildFile;
+			fileRef = 86AF7CE85DC3B0F2CD7E9B9E;
+		};
+		49E8953C0DC0DD479DBF9092 = {
+			isa = PBXBuildFile;
+			fileRef = AFB75CDDD1E49497808D1C38;
+		};
+		57A19AA77826A99ACC718FD2 = {
+			isa = PBXBuildFile;
+			fileRef = 1A9743AB62A8F07717E827F3;
+		};
+		5899F864E15DA199092899A4 = {
+			isa = PBXBuildFile;
+			fileRef = 53DECFEB680A81D1C69BB820;
+		};
+		5CCBFFDE0AF55E96D1EBDEDE = {
+			isa = PBXBuildFile;
+			fileRef = E2C7BAB2742D324639DA3A50;
+		};
+		5F45DF926DD415EE76EEB188 = {
+			isa = PBXBuildFile;
+			fileRef = 6FDE453B9082B4601AE4946D;
+		};
+		68354B9A84AAA434725DC524 = {
+			isa = PBXBuildFile;
+			fileRef = 0AA5AECDA0E9278E6AA4FD29;
+		};
+		6B1990B399F44F9185A1DA7C = {
+			isa = PBXBuildFile;
+			fileRef = DFE57411A1B404F6B5E5B3BE;
+		};
+		6E833F1C3FB21BF29C0FDF76 = {
+			isa = PBXBuildFile;
+			fileRef = 734A383602F5B0E03957A83E;
+		};
+		7005B59CE53367B59147A3F6 = {
+			isa = PBXBuildFile;
+			fileRef = 991310A7BD27F374B342541A;
+		};
+		71D329D91ECDC1A77E842755 = {
+			isa = PBXBuildFile;
+			fileRef = FEB75F678C5198B0C35B9098;
+		};
+		73827BEC43B93555F5E8BC0B = {
+			isa = PBXBuildFile;
+			fileRef = 3B9C2CC2FDBC33F662F97003;
+		};
+		7517CCC37144E14452A98109 = {
+			isa = PBXBuildFile;
+			fileRef = 43BA89B2D9CA2F666537D41A;
+		};
+		75FE5F6B70DED8A25ACEDA9E = {
+			isa = PBXBuildFile;
+			fileRef = 9E92326316D5B1E947C04F5B;
+		};
+		7C1DDE0974873212B4E66A9E = {
+			isa = PBXBuildFile;
+			fileRef = 858CB82809C595C28691C59C;
+		};
+		7EC7084B61E84FA4A7565555 = {
+			isa = PBXBuildFile;
+			fileRef = 9CFEE0B73A174736619A7237;
+		};
+		8928CDB08330D83E8F2737F0 = {
+			isa = PBXBuildFile;
+			fileRef = 80757F24700CB6EF55519906;
+		};
+		8E79ED63B996BBEEC9B03B1F = {
+			isa = PBXBuildFile;
+			fileRef = 6224ED5E96106376A816C02B;
+		};
+		93F30FB6E8814B016B109BCD = {
+			isa = PBXBuildFile;
+			fileRef = 4E6F4FEF1311787460FDCEA4;
+		};
+		95E666675E2297A21F6EA061 = {
+			isa = PBXBuildFile;
+			fileRef = EB14D27D1372C06C42070579;
+		};
+		9B4AFD6FF92A1517CECC0E5E = {
+			isa = PBXBuildFile;
+			fileRef = 1F02A0A776B3D7A3E6A7FB1F;
+		};
+		9BDAB343B6E1262EE59AD75B = {
+			isa = PBXBuildFile;
+			fileRef = D1FB5DD8ED17E2D4C827BCD7;
+		};
+		9CE825D4347BDA951E930827 = {
+			isa = PBXBuildFile;
+			fileRef = C55333C418F1DD887BE68D3E;
+		};
+		A39393BE631A36F5B53D2433 = {
+			isa = PBXBuildFile;
+			fileRef = 9AE49DE5BE47F03E9344AE05;
+		};
+		A66D49D96CAB587848A06916 = {
+			isa = PBXBuildFile;
+			fileRef = 81AC097AE6C4C0EDB1B2F063;
+		};
+		A7ADFD120A48437F5BEE4AB4 = {
+			isa = PBXBuildFile;
+			fileRef = D26854A47117F719D545FBD8;
+		};
+		AE2FE0101DB0775C1961044E = {
+			isa = PBXBuildFile;
+			fileRef = 26F768DCD6CC2852CF0DDD44;
+		};
+		B000000000000000000000D3 = {
+			isa = PBXBuildFile;
+			fileRef = B0000000000000000000006F;
+		};
+		B000000000000000000000D4 = {
+			isa = PBXBuildFile;
+			fileRef = B00000000000000000000070;
+		};
+		B000000000000000000000D5 = {
+			isa = PBXBuildFile;
+			fileRef = B00000000000000000000071;
+		};
+		B000000000000000000000D6 = {
+			isa = PBXBuildFile;
+			fileRef = B00000000000000000000072;
+		};
+		B000000000000000000000DA = {
+			isa = PBXBuildFile;
+			fileRef = B00000000000000000000076;
+		};
+		B72F193560E24B84E0A78E8A = {
+			isa = PBXBuildFile;
+			fileRef = 423181B17C6B30174A681021;
+		};
+		BFBBA7BE289EC8F958334742 = {
+			isa = PBXBuildFile;
+			fileRef = 7BDED9FDAFC82C512FDCD683;
+		};
+		CAD096F4A9F67C7390342837 = {
+			isa = PBXBuildFile;
+			fileRef = 580A8590432B6DF394688DDE;
+		};
+		F68EF177F6AC57234745B167 = {
+			isa = PBXBuildFile;
+			fileRef = 942B3FD8A2501AC43C85CABC;
+		};
+		B0000000000000000000001F = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000060000000000000001;
+			remoteGlobalIDString = B0000000000000000000001E;
+			remoteInfo = NewhavenV2;
+			proxyType = 1;
+		};
+		0AA5AECDA0E9278E6AA4FD29 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GateTLS.swift;
+			sourceTree = "<group>";
+		};
+		19682D994097610F4237067E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RequestPicker.swift;
+			sourceTree = "<group>";
+		};
+		1A9743AB62A8F07717E827F3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = NewhavenApp.swift;
+			sourceTree = "<group>";
+		};
+		1F02A0A776B3D7A3E6A7FB1F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccessHistory.swift;
+			sourceTree = "<group>";
+		};
+		22F8562A18CE48DF7A1F5BFA = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = NewhavenView.swift;
+			sourceTree = "<group>";
+		};
+		26F768DCD6CC2852CF0DDD44 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RequestTests.swift;
+			sourceTree = "<group>";
+		};
+		27991AF9E26E600DA65C085E = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.script.sh;
+			path = "verify-public-trust.sh";
+			sourceTree = "<group>";
+		};
+		2DE4EBDEECC12B652D1CB243 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ReviewRequest.swift;
+			sourceTree = "<group>";
+		};
+		38292B62BD34967AD292EDA1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = JoinRequest.swift;
+			sourceTree = "<group>";
+		};
+		3B9C2CC2FDBC33F662F97003 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PendingAction.swift;
+			sourceTree = "<group>";
+		};
+		423181B17C6B30174A681021 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = WireTests.swift;
+			sourceTree = "<group>";
+		};
+		43BA89B2D9CA2F666537D41A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RosterTests.swift;
+			sourceTree = "<group>";
+		};
+		4E6F4FEF1311787460FDCEA4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LifecycleTests.swift;
+			sourceTree = "<group>";
+		};
+		53DECFEB680A81D1C69BB820 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RequestImage.swift;
+			sourceTree = "<group>";
+		};
+		55E3FFC592F46E0C7BEE330B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HostProbe.swift;
+			sourceTree = "<group>";
+		};
+		580A8590432B6DF394688DDE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GateTheme.swift;
+			sourceTree = "<group>";
+		};
+		5A66CCF82784ADBCB456C6B3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccessModel.swift;
+			sourceTree = "<group>";
+		};
+		6224ED5E96106376A816C02B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BluetoothFrames.swift;
+			sourceTree = "<group>";
+		};
+		6FDE453B9082B4601AE4946D = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RequestFiles.swift;
+			sourceTree = "<group>";
+		};
+		734A383602F5B0E03957A83E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PhoneCertificate.swift;
+			sourceTree = "<group>";
+		};
+		7BDED9FDAFC82C512FDCD683 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccessProtocol.swift;
+			sourceTree = "<group>";
+		};
+		80757F24700CB6EF55519906 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BluetoothPermission.swift;
+			sourceTree = "<group>";
+		};
+		81AC097AE6C4C0EDB1B2F063 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PhoneSettings.swift;
+			sourceTree = "<group>";
+		};
+		858CB82809C595C28691C59C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DevicePages.swift;
+			sourceTree = "<group>";
+		};
+		86AF7CE85DC3B0F2CD7E9B9E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DeviceIdentity.swift;
+			sourceTree = "<group>";
+		};
+		942B3FD8A2501AC43C85CABC = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Access.swift;
+			sourceTree = "<group>";
+		};
+		991310A7BD27F374B342541A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ShareSheet.swift;
+			sourceTree = "<group>";
+		};
+		9AE49DE5BE47F03E9344AE05 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BluetoothFramesTests.swift;
+			sourceTree = "<group>";
+		};
+		9CFEE0B73A174736619A7237 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GateHome.swift;
+			sourceTree = "<group>";
+		};
+		9E92326316D5B1E947C04F5B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BluetoothLink.swift;
+			sourceTree = "<group>";
+		};
+		9FFD736BD1A28D0A9CDADFBA = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RequestScanner.swift;
+			sourceTree = "<group>";
+		};
+		AFB75CDDD1E49497808D1C38 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ManagementTests.swift;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000001 = {
+			path = NewhavenV2.app;
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		B00000000000000000000002 = {
+			path = NewhavenV2Tests.xctest;
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		B0000000000000000000006F = {
+			path = "../.gate-local/v2/public/root.der";
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000070 = {
+			path = "../.gate-local/v2/public/gate.der";
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000071 = {
+			path = "../.gate-local/v2/public/server-name.txt";
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000072 = {
+			path = "../.gate-local/v2/public/pin.hex";
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000076 = {
+			path = "../protocol/fixtures/wire.json";
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			sourceTree = "<group>";
+		};
+		B49A8311931E87C3BD04B3D7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		C55333C418F1DD887BE68D3E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GateTrust.swift;
+			sourceTree = "<group>";
+		};
+		D1FB5DD8ED17E2D4C827BCD7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccessTests.swift;
+			sourceTree = "<group>";
+		};
+		D26854A47117F719D545FBD8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccessClient.swift;
+			sourceTree = "<group>";
+		};
+		DFE57411A1B404F6B5E5B3BE = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Artwork.xcassets;
+			sourceTree = "<group>";
+		};
+		E2C7BAB2742D324639DA3A50 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DeviceManagementView.swift;
+			sourceTree = "<group>";
+		};
+		E866F69464952BA28BE68D1C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ConnectionStatus.swift;
+			sourceTree = "<group>";
+		};
+		EB14D27D1372C06C42070579 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ScreenTests.swift;
+			sourceTree = "<group>";
+		};
+		EDCDD2E557AB950253C58C0E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = IdentityTests.swift;
+			sourceTree = "<group>";
+		};
+		F123CA0DF39AFE7183107B11 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		FE3A6377FF30E3B767D2DDA7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PendingStore.swift;
+			sourceTree = "<group>";
+		};
+		FEB75F678C5198B0C35B9098 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PermissionTests.swift;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000007 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0000000000000000000000A = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		057CDA76C7CC1F90C3603134 = {
+			isa = PBXGroup;
+			children = (
+				B0000000000000000000006F,
+				B00000000000000000000070,
+				B00000000000000000000071,
+				B00000000000000000000072,
+			);
+			name = "Public trust";
+			sourceTree = "<group>";
+		};
+		1851740A42A98418634DFA19 = {
+			isa = PBXGroup;
+			children = (
+				5A66CCF82784ADBCB456C6B3,
+			);
+			path = Application;
+			sourceTree = "<group>";
+		};
+		548042E4E965238371D09410 = {
+			isa = PBXGroup;
+			children = (
+				E866F69464952BA28BE68D1C,
+				E2C7BAB2742D324639DA3A50,
+				9CFEE0B73A174736619A7237,
+				580A8590432B6DF394688DDE,
+				22F8562A18CE48DF7A1F5BFA,
+				81AC097AE6C4C0EDB1B2F063,
+				19682D994097610F4237067E,
+				9FFD736BD1A28D0A9CDADFBA,
+				2DE4EBDEECC12B652D1CB243,
+				991310A7BD27F374B342541A,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		A00000040000000000000001 = {
+			isa = PBXGroup;
+			sourceTree = "<group>";
+			children = (
+				FBF5AD99A14E63C2FDBCCE59,
+				DB9CF650D1CA8AD1627037BB,
+				057CDA76C7CC1F90C3603134,
+				B00000000000000000000076,
+				A00000040000000000000003,
+			);
+		};
+		A00000040000000000000003 = {
+			isa = PBXGroup;
+			name = Products;
+			children = (
+				B00000000000000000000001,
+				B00000000000000000000002,
+			);
+			sourceTree = "<group>";
+		};
+		A1C43458C4EDF5A1B845B3C4 = {
+			isa = PBXGroup;
+			children = (
+				7BDED9FDAFC82C512FDCD683,
+			);
+			path = Protocol;
+			sourceTree = "<group>";
+		};
+		CD3225C41F1CCAE652E376E9 = {
+			isa = PBXGroup;
+			children = (
+				942B3FD8A2501AC43C85CABC,
+				858CB82809C595C28691C59C,
+				38292B62BD34967AD292EDA1,
+				3B9C2CC2FDBC33F662F97003,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		DB9CF650D1CA8AD1627037BB = {
+			isa = PBXGroup;
+			children = (
+				D1FB5DD8ED17E2D4C827BCD7,
+				9AE49DE5BE47F03E9344AE05,
+				55E3FFC592F46E0C7BEE330B,
+				EDCDD2E557AB950253C58C0E,
+				4E6F4FEF1311787460FDCEA4,
+				AFB75CDDD1E49497808D1C38,
+				FEB75F678C5198B0C35B9098,
+				26F768DCD6CC2852CF0DDD44,
+				43BA89B2D9CA2F666537D41A,
+				EB14D27D1372C06C42070579,
+				423181B17C6B30174A681021,
+			);
+			path = NewhavenTests;
+			sourceTree = "<group>";
+		};
+		F70DA6873670E12818568F7E = {
+			isa = PBXGroup;
+			children = (
+				D26854A47117F719D545FBD8,
+				1F02A0A776B3D7A3E6A7FB1F,
+				6224ED5E96106376A816C02B,
+				9E92326316D5B1E947C04F5B,
+				80757F24700CB6EF55519906,
+				86AF7CE85DC3B0F2CD7E9B9E,
+				0AA5AECDA0E9278E6AA4FD29,
+				C55333C418F1DD887BE68D3E,
+				FE3A6377FF30E3B767D2DDA7,
+				734A383602F5B0E03957A83E,
+				6FDE453B9082B4601AE4946D,
+				53DECFEB680A81D1C69BB820,
+			);
+			path = Infrastructure;
+			sourceTree = "<group>";
+		};
+		FBF5AD99A14E63C2FDBCCE59 = {
+			isa = PBXGroup;
+			children = (
+				1851740A42A98418634DFA19,
+				DFE57411A1B404F6B5E5B3BE,
+				F123CA0DF39AFE7183107B11,
+				CD3225C41F1CCAE652E376E9,
+				B49A8311931E87C3BD04B3D7,
+				F70DA6873670E12818568F7E,
+				1A9743AB62A8F07717E827F3,
+				548042E4E965238371D09410,
+				A1C43458C4EDF5A1B845B3C4,
+				27991AF9E26E600DA65C085E,
+			);
+			path = Newhaven;
+			sourceTree = "<group>";
+		};
+		B0000000000000000000001E = {
+			buildConfigurationList = B00000000000000000000018;
+			productReference = B00000000000000000000001;
+			productType = "com.apple.product-type.application";
+			productName = NewhavenV2;
+			isa = PBXNativeTarget;
+			buildPhases = (
+				B0000000000000000000000B,
+				B00000000000000000000005,
+				B00000000000000000000007,
+				B00000000000000000000006,
+			);
+			dependencies = (
+			);
+			name = NewhavenV2;
+			buildRules = (
+			);
+		};
+		B00000000000000000000021 = {
+			buildConfigurationList = B00000000000000000000019;
+			productReference = B00000000000000000000002;
+			productType = "com.apple.product-type.bundle.unit-test";
+			productName = NewhavenV2Tests;
+			isa = PBXNativeTarget;
+			buildPhases = (
+				B00000000000000000000008,
+				B0000000000000000000000A,
+				B00000000000000000000009,
+			);
+			dependencies = (
+				B00000000000000000000020,
+			);
+			name = NewhavenV2Tests;
+			buildRules = (
+			);
+		};
+		A00000060000000000000001 = {
+			buildConfigurationList = A00000070000000000000001;
+			targets = (
+				B0000000000000000000001E,
+				B00000000000000000000021,
+			);
+			developmentRegion = en;
+			knownRegions = (
+				en,
+				Base,
+			);
+			isa = PBXProject;
+			compatibilityVersion = "Xcode 14.0";
+			productRefGroup = A00000040000000000000003;
+			projectDirPath = "";
+			attributes = {
+				LastSwiftUpdateCheck = 2600;
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2600;
+			};
+			hasScannedForEncodings = 0;
+			projectRoot = "";
+			mainGroup = A00000040000000000000001;
+		};
+		B00000000000000000000006 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B000000000000000000000D3,
+				B000000000000000000000D4,
+				B000000000000000000000D5,
+				B000000000000000000000D6,
+				6B1990B399F44F9185A1DA7C,
+				0276C79699DCCF89F6707834,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B00000000000000000000009 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B000000000000000000000DA,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0000000000000000000000B = {
+			name = "Verify public gate pin";
+			inputPaths = (
+				"$(SRCROOT)/Newhaven/verify-public-trust.sh",
+				"$(SRCROOT)/../.gate-local/v2/public/root.der",
+				"$(SRCROOT)/../.gate-local/v2/public/gate.der",
+				"$(SRCROOT)/../.gate-local/v2/public/server-name.txt",
+				"$(SRCROOT)/../.gate-local/v2/public/pin.hex",
+			);
+			buildActionMask = 2147483647;
+			shellPath = "/bin/bash";
+			outputPaths = (
+			);
+			isa = PBXShellScriptBuildPhase;
+			runOnlyForDeploymentPostprocessing = 0;
+			shellScript = "/bin/bash \"$SRCROOT/Newhaven/verify-public-trust.sh\"";
+			files = (
+			);
+			alwaysOutOfDate = 1;
+		};
+		B00000000000000000000005 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				336DD01698654B9F6935FF04,
+				F68EF177F6AC57234745B167,
+				7C1DDE0974873212B4E66A9E,
+				1AE933AD78FA6DBBE06131C6,
+				73827BEC43B93555F5E8BC0B,
+				A7ADFD120A48437F5BEE4AB4,
+				9B4AFD6FF92A1517CECC0E5E,
+				8E79ED63B996BBEEC9B03B1F,
+				75FE5F6B70DED8A25ACEDA9E,
+				8928CDB08330D83E8F2737F0,
+				473AE66FF983E3C389831BE4,
+				68354B9A84AAA434725DC524,
+				9CE825D4347BDA951E930827,
+				27B48A42148108508B547556,
+				6E833F1C3FB21BF29C0FDF76,
+				5F45DF926DD415EE76EEB188,
+				5899F864E15DA199092899A4,
+				57A19AA77826A99ACC718FD2,
+				4696E821B17670EB551A45DF,
+				5CCBFFDE0AF55E96D1EBDEDE,
+				7EC7084B61E84FA4A7565555,
+				CAD096F4A9F67C7390342837,
+				1EC20A8F054002C688ACA631,
+				A66D49D96CAB587848A06916,
+				1138520F182F95DC7037E4A8,
+				2258B6A631A9FBF4078F6DB6,
+				17023D2101447D1D8FA575C3,
+				7005B59CE53367B59147A3F6,
+				BFBBA7BE289EC8F958334742,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B00000000000000000000008 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9BDAB343B6E1262EE59AD75B,
+				A39393BE631A36F5B53D2433,
+				2B4420B8F1C8800B1F62BA3B,
+				93F30FB6E8814B016B109BCD,
+				49E8953C0DC0DD479DBF9092,
+				71D329D91ECDC1A77E842755,
+				AE2FE0101DB0775C1961044E,
+				7517CCC37144E14452A98109,
+				95E666675E2297A21F6EA061,
+				B72F193560E24B84E0A78E8A,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B00000000000000000000020 = {
+			isa = PBXTargetDependency;
+			target = B0000000000000000000001E;
+			targetProxy = B0000000000000000000001F;
+		};
+		A00000080000000000000001 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				CLANG_ENABLE_MODULES = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				SDKROOT = iphoneos;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				COPY_PHASE_STRIP = NO;
+			};
+			name = Debug;
+		};
+		A00000080000000000000002 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				COPY_PHASE_STRIP = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+			};
+			name = Release;
+		};
+		B00000000000000000000014 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				MARKETING_VERSION = 2.1;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				INFOPLIST_FILE = "Newhaven/Info.plist";
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				CODE_SIGN_STYLE = Automatic;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				SWIFT_VERSION = 5.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.newhaven.gate;
+				SUPPORTS_MACCATALYST = NO;
+				CURRENT_PROJECT_VERSION = 3;
+			};
+			name = Debug;
+		};
+		B00000000000000000000015 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				SWIFT_VERSION = 5.0;
+				MARKETING_VERSION = 2.1;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				INFOPLIST_FILE = "Newhaven/Info.plist";
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.newhaven.gate;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				SUPPORTS_MACCATALYST = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		B00000000000000000000016 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NewhavenV2.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NewhavenV2";
+				PRODUCT_BUNDLE_IDENTIFIER = com.newhaven.gate.tests;
+				CODE_SIGN_STYLE = Automatic;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B00000000000000000000017 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NewhavenV2.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NewhavenV2";
+				PRODUCT_BUNDLE_IDENTIFIER = com.newhaven.gate.tests;
+				CODE_SIGN_STYLE = Automatic;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A00000070000000000000001 = {
+			isa = XCConfigurationList;
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+			buildConfigurations = (
+				A00000080000000000000001,
+				A00000080000000000000002,
+			);
+		};
+		B00000000000000000000018 = {
+			isa = XCConfigurationList;
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+			buildConfigurations = (
+				B00000000000000000000014,
+				B00000000000000000000015,
+			);
+		};
+		B00000000000000000000019 = {
+			isa = XCConfigurationList;
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+			buildConfigurations = (
+				B00000000000000000000016,
+				B00000000000000000000017,
+			);
+		};
+	};
+	rootObject = A00000060000000000000001;
+}
