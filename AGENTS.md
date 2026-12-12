@@ -44,23 +44,10 @@ must match in all three places. Change them together:
 `include/app_config_local.h` is included only when it exists. It overrides the
 shared defaults in `include/app_config.h`.
 
-`lib/gate_access/` is the start of Newhaven 2.1 per-phone access. It is not
-used by `src/main.cpp` yet. Keep these rules when changing it:
-
-- Each folder is one layer. Includes point down only: `infrastructure` may include `application` and `domain`, `application` may include `domain`, and `domain` includes neither.
-- Put each test in `test/<layer>/test_*/` and include the header of the code under test directly. PlatformIO only links the library when a test file names one of its headers.
-- Keep comments out of the code unless a line would mislead without one. Names and tests carry the meaning.
-- Only the Owner changes the roster. Replacing the Owner needs a USB erase.
-- Repeating a request that already holds returns `Ok` and writes nothing.
-- A damaged or unreadable roster gives every phone no role. It never turns into a blank, provisionable gate on its own.
-- The library must build on the host with `-std=c++11 -Wall -Wextra -Werror` and on the ESP32 Arduino toolchain.
-- Do not name a C++ namespace `access`. It clashes with POSIX `access()` on the ESP32 toolchain.
-
 Relevant checks:
 
 ```bash
 pio run -e esp32-usb-c-38pin
-pio test -e native
 pio run -e esp32-usb-c-38pin -t upload --upload-port /dev/cu.usbserial-XXXX
 pio device monitor -p /dev/cu.usbserial-XXXX -b 115200
 ```
@@ -81,7 +68,6 @@ AGENTS.md is the only agent guide to maintain. Each `CLAUDE.md` is a one-line
 
 - Docs-only changes: run text-level checks such as `rg` to verify names, UUIDs, and commands are consistent.
 - Firmware changes: build with PlatformIO and, if hardware is available, bench-test the relay before live wiring.
-- `lib/` changes: run `pio test -e native`.
 - Android and iOS changes: see the check in each subproject AGENTS.md.
 
 Always state clearly when hardware verification was not performed.
