@@ -14,3 +14,17 @@ ios-app/D5EvoBleGate/Config/LocalSecrets.xcconfig
 ios-app/**/xcuserdata/
 ios-app/**/*.xcuserstate
 .DS_Store
+
+.gate-local/
+**/include/app_config_local.h
+**/android/gate.local.properties
+**/android/local.properties
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/ios/**/LocalSecrets.xcconfig
+**/ios/**/xcuserdata/
+**/ios/**/*.xcuserstate
+**/ios/build/
+**/ios/DerivedData/
+__pycache__/
