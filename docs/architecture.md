@@ -59,8 +59,6 @@ flowchart TB
     Firmware --> MainCpp["src/main.cpp"]
     Firmware --> AppConfig["include/app_config.h"]
     Firmware --> PlatformIO["platformio.ini"]
-    Firmware --> GateAccess["lib/gate_access (2.1, not wired in)"]
-    Firmware --> HostTests["test/ native unit tests"]
 
     Android --> MainActivity["MainActivity.kt"]
     Android --> AndroidManifest["AndroidManifest.xml"]
@@ -241,65 +239,11 @@ Launcher icons are packaging resources only. Android uses `mipmap` PNGs declared
 from `AndroidManifest.xml`; iOS uses the `AppIcon` asset catalog selected by the
 Xcode project.
 
-## Access Roster (Newhaven 2.1, in progress)
-
-Newhaven 2.1 replaces the shared passphrase with one key per phone. The first
-piece is the library in `lib/gate_access/`. The current firmware does not use
-it yet. The BLE and TLS transport that will call it comes later.
-
-The library has three layers. Each layer includes only the layers below it.
-
-```mermaid
-flowchart LR
-    Handler["Request handler (later)"] --> Registry
-    subgraph application
-        Registry["AccessRegistry"] --> Port["RosterRepository port"]
-    end
-    subgraph domain
-        Roster["Roster, Device, labels: rules, no I/O"]
-    end
-    subgraph infrastructure
-        Nvs["NvsRosterRepository: gate_access partition"] --> Codec["roster_codec: version 1 bytes"]
-    end
-    Registry --> Roster
-    Nvs -. implements .-> Port
-    Codec --> Roster
-```
-
-The roster stores each phone's ID, label and unit. It does not store the
-phone's certificate. The TLS layer will hash the certificate a phone presents
-and look up that ID.
-
-Roster rules:
-
-- One Owner and up to 16 tenants. Each phone is identified by the SHA-256 of its public key.
-- Nobody has a role until the Owner is set up. Owner setup is a local USB step.
-- Only the Owner grants, removes, enables or disables tenants.
-- The Owner and enabled tenants may open the pedestrian gate. Disabled tenants may not.
-- Repeating a request that already holds returns `Ok` and saves nothing.
-- Labels are UTF-8, at most 48 bytes. Units are at most 24 bytes. Control and bidi characters are refused.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Unavailable
-    Unavailable --> Blank: load finds nothing saved
-    Unavailable --> Ready: load decodes a valid roster
-    Blank --> Ready: Owner setup saved
-    Ready --> Ready: change saved, or save failed and saved copy reloaded
-    Ready --> Unavailable: save failed and reload failed
-    Unavailable --> Blank: USB erase
-    Ready --> Blank: USB erase
-```
-
-A damaged or unreadable record stays `Unavailable`, so every phone has no role.
-Only an explicit USB erase makes the gate ready for a new Owner.
-
 ## Build And Verification Matrix
 
 | Area changed | Minimum command | Extra verification |
 | --- | --- | --- |
 | Firmware | `pio run -e esp32-usb-c-38pin` | Bench relay click test; supervised gate test before live use. |
-| `lib/gate_access` | `pio test -e native` | ESP32 compile once the firmware includes it. |
 | Android | `cd android-app && ./gradlew testDebugUnitTest --tests com.newhaven.gate.BlePermissionPolicyTest && ./gradlew assembleDebug` | Real Android BLE scan/connect/auth/trigger test. |
 | iOS | `xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build` | Real iPhone BLE scan/connect/auth/trigger test. |
 | Docs only | `rg` consistency checks | Confirm diagrams match code paths. |
