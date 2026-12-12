@@ -1,0 +1,7 @@
+<resources>
+    <color name="seed">#0A84FF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surfaceAlt">#F2F2F7</color>
+    <color name="surfaceVariant">#E5E5EA</color>
+    <color name="onSurface">#111111</color>
+</resources>
