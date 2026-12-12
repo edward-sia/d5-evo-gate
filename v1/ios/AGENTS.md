@@ -1,6 +1,6 @@
 # AGENTS.md
 
-## Scope
+## v1 reference
 
 This folder contains the iPhone BLE client. It connects to the ESP32 controller
 and writes commands; it does not own physical relay behavior.
@@ -22,4 +22,4 @@ and writes commands; it does not own physical relay behavior.
 xcodebuild -project D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build
 ```
 
-Run from `ios-app/`. For BLE behavior changes, also test on a real iPhone.
+Run from `v1/ios/`. For BLE behavior changes, also test on a real iPhone.

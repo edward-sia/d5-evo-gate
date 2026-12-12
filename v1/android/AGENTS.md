@@ -1,6 +1,6 @@
 # AGENTS.md
 
-## Scope
+## v1 reference
 
 This folder contains the Android BLE client. It must remain a client for the
 ESP32 firmware, not an authority for relay timing or safety behavior.
@@ -28,6 +28,6 @@ version needs. Keep that decision there so `BlePermissionPolicyTest` covers it.
 ./gradlew assembleDebug
 ```
 
-Run from `android-app/`. Run the permission test before phone testing when
+Run from `v1/android/`. Run the permission test before phone testing when
 permissions change. For BLE behavior changes, also test on a real BLE-capable
 Android phone.
