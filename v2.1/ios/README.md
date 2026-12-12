@@ -25,21 +25,41 @@ foreground releases the connection.
   the older shared phrase. When enabled, older apps can retain access after
   an individual phone is disabled or deleted.
 
+## Project layout
+
+| Folder | Responsibility |
+| --- | --- |
+| [App](Newhaven/App/) | SwiftUI entry point, navigation, foreground access state and messages |
+| [Features](Newhaven/Features/) | Home, settings, device management and request sharing |
+| [Core](Newhaven/Core/) | Access rules, protocol, identity, persistence, Bluetooth, TLS and request images |
+| [DesignSystem](Newhaven/DesignSystem/) | Adaptive colors and reusable controls |
+| [Resources](Newhaven/Resources/) | App metadata, icons and artwork |
+
 ## Local build
 
 Run from this folder. The build reads only the four public resources in
 `../.gate-local/v2/public/` named `root.der`, `gate.der`, `server-name.txt`
-and `pin.hex`. Use synthetic trust for offline checks. Keep keys and local
-inputs out of Git. The verification phase checks exact DER, expiry of both
-certificates, local chain, hostname and gate public key pin. Release also
-requires `gate.local` and an independently verified `D5_V2_GATE_PIN`.
+and `pin.hex`. The old checkout used `.gate-local/v2/public/` at the
+repository root. This project uses `v2.1/.gate-local/v2/public/`. Compare
+the approved public fingerprint before comparing builds. Generate synthetic
+trust only in a disposable checkout. Never regenerate an installed identity.
+Keep keys and local inputs out of Git.
+
+The [verification phase](Scripts/verify-public-trust.sh) checks exact DER,
+expiry of both certificates, local chain, hostname and gate public key pin.
+Release also requires `gate.local` and an independently verified
+`D5_V2_GATE_PIN`.
 
 ```sh
+swiftc -typecheck Newhaven/Core/Domain/*.swift
 xcodebuild -project Newhaven.xcodeproj -scheme NewhavenV2 \
-  -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build-for-testing
+  -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build-for-testing
 ```
 
-Run hosted tests only on a disposable simulator. Set `SIMULATOR_ID` to that
+## Tests
+
+Run tests only on a disposable simulator. Set `SIMULATOR_ID` to that
 simulator's UDID. Leave Xcode's default simulator signing enabled for
 Keychain access. Tests use synthetic identities, simulated permissions,
 fake exchanges and the shared [wire fixture](../protocol/fixtures/wire.json).
@@ -50,7 +70,13 @@ xcodebuild -project Newhaven.xcodeproj -scheme NewhavenV2 \
   -destination "platform=iOS Simulator,id=$SIMULATOR_ID" test
 ```
 
-The macOS [host probe](NewhavenTests/HostProbe.swift) exchanges TLS records
+The [hosted tests](NewhavenTests/) exercise the app's code and the simulator
+Keychain. [Navigation tests](NewhavenUITests/Features/NavigationTests.swift)
+tap the real SwiftUI screens in a separate simulator app, `NavigationHost`.
+Its exchange accepts only access checks and Owner list reads. Removing the
+Devices row or exposing Pedestrian to a disabled phone fails the suite.
+
+The macOS [host probe](NewhavenTests/Host/HostProbe.swift) exchanges TLS records
 with a fresh simulated controller process for each request. It bypasses
-CoreBluetooth. Neither suite verifies radio behavior, physical Secure
+CoreBluetooth. These tests do not verify radio behavior, physical Secure
 Enclave protection, camera hardware or relay movement.
