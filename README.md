@@ -34,7 +34,8 @@ for device identity, local Owner setup, compatibility and storage behavior.
 The firmware, Android and iOS projects share public fixtures in
 `v2.1/protocol/fixtures/`. The [test guide](v2.1/tests/README.md) covers the
 original and refactored Java, Swift and C++ host combinations. From the
-repository root, run the native firmware tests without a connected board.
+repository root on macOS, run the native tests without a connected board.
+On Linux, use the [OpenSSL linker flags](v2.1/firmware/README.md).
 
 ```bash
 pio test -d v2.1/firmware -e native

@@ -28,6 +28,11 @@ tests without running them. The desktop [controller trial](app/host/ControllerTr
 uses production Java wire and TLS code against a restarted simulated
 controller. It does not run Android Keystore, radio callbacks or the UI.
 
+The instrumentation suite separates layout, navigation and signing checks
+from the physical-device assertion. An emulator can exercise key reopening
+and signatures with a disposable alias. The hardware-backed key check is
+marked `@RequiresDevice`. The production app rejects software-backed keys.
+
 ## Using the app
 
 - **Check access** asks the gate for this phone's current role. A matching

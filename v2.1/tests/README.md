@@ -53,8 +53,13 @@ output. The TLS test combines original and current controllers with original
 and current phone clients. Each of those four combinations runs the four
 Java and Swift Owner/tenant pairings. Each pairing must produce exactly
 three simulated PED actions through grant, disable, enable, removal and
-regrant. The standard run omits the original checkout dependency.
+regrant. Each client/controller combination also checks gate renewal,
+same-key phone certificate replacement and expiry. The standard run omits
+the original checkout dependency.
 
 See [Android](../android/README.md) and [iOS](../ios/README.md) for
-platform checks. The host harness does not exercise physical BLE, the
+platform checks. The controller process restarts for each request, uses a
+fixed clock and has an always-ready simulated output. Separate unit tests
+exercise connection reset, reservations and lost replies. The host harness
+does not exercise physical BLE, the
 mobile hardware keystores, NVS flash, relay contacts or an installed gate.

@@ -128,23 +128,25 @@ try {
   prepare(dir);
   controllerTests(dir);
   compileController(dir, "current-controller", ".gate-local/v2");
-  compileController(dir, "renewed-controller", "renewed");
+  compileController(dir, "current-renewed", "renewed");
   const current = compilePhones(dir, "current");
   const profiles = [{name: "current", clients: current}];
   if (reference) {
     assert.deepEqual(readFileSync(join(reference, "test/fixtures/access-v2/wire.json")),
       readFileSync(join(repo, "protocol/fixtures/wire.json")));
     compileController(dir, "original-controller", ".gate-local/v2", reference);
+    compileController(dir, "original-renewed", "renewed", reference);
     profiles.unshift({name: "original", clients: compilePhones(dir, "original", reference)});
   }
   for (const controller of profiles) {
     copyFileSync(join(dir, controller.name + "-controller"), join(dir, "controller"));
+    copyFileSync(join(dir, controller.name + "-renewed"), join(dir, "renewed-controller"));
     for (const phone of profiles) {
       console.log("Controller", controller.name, "phones", phone.name);
       exercise(dir, phone.clients);
+      continuity(dir, phone.clients.Android, phone.clients.iPhone);
     }
   }
-  continuity(dir, current.Android, current.iPhone);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

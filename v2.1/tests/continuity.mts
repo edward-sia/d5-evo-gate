@@ -46,6 +46,8 @@ export function continuity(dir: string, android: Client, apple: Client) {
   console.log("Same-key replacement phone DER denied, original still admitted");
 
   rmSync(file("state"), {recursive: true});
+  move("tenant.p12", "original.p12");
+  move("tenant.cer", "original.cer");
   ssl("x509", "-in", "tenant.pem", "-signkey", "tenant.key", "-set_serial", "44",
     "-not_before", "20200101000000Z", "-not_after", "20210101000000Z", "-out", "replacement.pem");
   ssl("x509", "-in", "replacement.pem", "-outform", "DER", "-out", "tenant.cer");
@@ -56,5 +58,8 @@ export function continuity(dir: string, android: Client, apple: Client) {
   const clockless = process.env.EXPECT_CLOCKLESS_HOST === "1";
   apple(clockless ? "expiredPhoneAccepted" : "expiredPhoneRejected");
   assert.ok(!existsSync(file("pulses")));
+  rmSync(file("state"), {recursive: true});
+  move("original.p12", "tenant.p12");
+  move("original.cer", "tenant.cer");
   console.log("Exact expired phone presented by macOS, host " + (clockless ? "accepted" : "rejected"));
 }
