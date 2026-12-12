@@ -1,11 +1,97 @@
 # Architecture
 
-This document is the human architecture guide for the D5-Evo BLE Pedestrian
-Trigger project. It describes what runs where, which component owns physical
-behavior, and how the mobile apps authenticate before asking the ESP32 to pulse
-the relay.
+## Newhaven v2.1
 
-## System Context
+Each platform is a standalone project. The only shared runtime contract is
+[Bluetooth v3](../v2.1/protocol/README.md). The phone stores a private key
+handle and a public certificate. The gate stores approved public certificates,
+membership and a separate record of consumed movement tokens.
+
+```mermaid
+flowchart LR
+  Phone[Android or iPhone] <-->|BLE frames| GATT[ESP32 GATT]
+  GATT <--> TLS[Mutual TLS]
+  TLS --> Handler[Authenticated request]
+  USB[Local Owner selection] --> Handler
+  Handler --> Registry[Registry]
+  Registry <--> Store[Verified NVS records]
+  Handler -->|PED after reservation| Pulse[Momentary output]
+```
+
+The Arduino loop serializes TLS, local setup and access decisions. The BLE
+callbacks move frames through a bounded mailbox. One authenticated session
+carries one operation. The phone's request code contains public information.
+It does not itself grant access. Only the Owner can manage tenants.
+
+### Owner setup and recovery
+
+The local setup tool selects a public phone certificate for a specific gate.
+The selected phone must authenticate and request status within 120 seconds.
+The same status request completes a staged recovery after local verification.
+Cancel, timeout or reset clears the pending selection. A lost reply does not
+establish whether the selection committed. Preserve existing recovery files
+and verify the current state before acting.
+
+### Membership and persistence
+
+The `access_v2::Registry` in `v2.1/firmware/lib/gate_access/src/` is the
+running authority. Domain holds device validation and member lookup. The
+application coordinates roster changes and PED reservations. Infrastructure
+encodes records, verifies their SHA-256 digests and accesses the dedicated
+NVS partition. A change in grant generation invalidates the previous token.
+
+- [Membership](../v2.1/firmware/lib/gate_access/src/domain/membership.cpp)
+  checks authorization and validates the operation before computing a receipt.
+  A matching saved request returns its original result before the stale
+  revision check. A no-op leaves the revision and flash untouched.
+- [Movement](../v2.1/firmware/lib/gate_access/src/domain/movement.cpp)
+  decides whether the next token may be consumed. The
+  [registry](../v2.1/firmware/lib/gate_access/src/application/registry.cpp)
+  writes the reservation before the controller can call the output driver.
+- [Verified records](../v2.1/firmware/lib/gate_access/src/infrastructure/verified_records.cpp)
+  owns readback and the commit sequence. Public command numbers and
+  internal receipt operation numbers have separate meanings.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unavailable
+  Unavailable --> Blank: verified erased storage
+  Unavailable --> Ready: both record families verified
+  Blank --> Ready: selected phone proves possession and setup persists
+  Ready --> Ready: verified operation
+  Ready --> Unavailable: persistence fails
+```
+
+Each record family has a primary, mirror and digest. Both copies must match
+the digest and decode for this gate. For example, an interrupted write
+between copies can leave all phones without access. There is no automatic
+fallback to an older roster or automatic erase. PED consumes a reservation
+before asking the driver to pulse. A failure after reservation may still
+report Busy. Neither a successful receipt nor a later status reveals position.
+
+### Phone boundaries
+
+Both apps use the same protocol examples and keep their platform-specific
+decision order. Android's Activity connects the phone, Owner and enrollment
+features to a session. The session decides when readback resolves a pending
+write. Its preferences adapter stores the result. On iOS, the app model
+coordinates features and delegates certificate checks, Bluetooth and the
+Keychain journal to Core. The SwiftUI design system provides shared views.
+Neither domain needs the UI toolkit to compile.
+
+The UI tests use the real Android Activity and SwiftUI views. Android
+supplies a fake gate before the Activity starts. iOS runs the screens in
+a simulator-only navigation host. Neither changes the shipping identity.
+
+See the [firmware profiles](../v2.1/firmware/README.md), [host verification](../v2.1/tests/README.md)
+and [version map](../README.md).
+
+## v1 reference
+
+The rest of this guide describes the original phrase-based projects under
+`v1/`. Their BLE service and authentication differ from certificate access.
+
+### System Context
 
 ```mermaid
 flowchart LR
@@ -47,39 +133,7 @@ The firmware also owns BLE connection recovery: if a client stays connected
 without GATT reads or writes for the idle timeout, the ESP32 clears auth state
 and disconnects that client so advertising can resume for another phone.
 
-## Repository Architecture
-
-```mermaid
-flowchart TB
-    Repo["d5-evo-gate"] --> Firmware["ESP32 firmware"]
-    Repo --> Android["Android app"]
-    Repo --> Ios["iPhone app"]
-    Repo --> Docs["Docs and agent guides"]
-
-    Firmware --> MainCpp["src/main.cpp"]
-    Firmware --> AppConfig["include/app_config.h"]
-    Firmware --> PlatformIO["platformio.ini"]
-    Firmware --> GateAccess["lib/gate_access (2.1, not wired in)"]
-    Firmware --> HostTests["test/ native unit tests"]
-
-    Android --> MainActivity["MainActivity.kt"]
-    Android --> AndroidManifest["AndroidManifest.xml"]
-    Android --> AndroidResources["res/layout, values, drawable"]
-    Android --> AndroidIcons["res/mipmap-* launcher icons"]
-    Android --> Gradle["Gradle Kotlin DSL"]
-
-    Ios --> GateBLEManager["GateBLEManager.swift"]
-    Ios --> ContentView["ContentView.swift"]
-    Ios --> InfoPlist["Info.plist"]
-    Ios --> IosAssets["Assets.xcassets AppIcon"]
-    Ios --> XcodeProject["D5EvoBleGate.xcodeproj"]
-
-    Docs --> Readme["README.md"]
-    Docs --> Agents["AGENTS.md"]
-    Docs --> Architecture["docs/architecture.md"]
-```
-
-## BLE Surface
+### BLE Surface
 
 | Surface | UUID | Owner | Direction |
 | --- | --- | --- | --- |
@@ -95,7 +149,7 @@ refresh the firmware-side client activity timer; notifications do not. Mobile
 apps also disconnect when they leave the foreground so the firmware timeout is a
 backup for killed, locked, or unreachable clients.
 
-## Trigger Sequence
+### Trigger Sequence
 
 ```mermaid
 sequenceDiagram
@@ -125,7 +179,7 @@ sequenceDiagram
     Relay->>Relay: Start 5 second cooldown
 ```
 
-## Firmware State Model
+### Firmware State Model
 
 ```mermaid
 stateDiagram-v2
@@ -153,7 +207,7 @@ Controller statuses are strings published over BLE:
 
 The firmware loop advances relay and cooldown state every `10 ms`.
 
-## Auth State Model
+### Auth State Model
 
 ```mermaid
 stateDiagram-v2
@@ -175,7 +229,7 @@ Auth rules:
 - The challenge rotates after every auth attempt and on BLE connect/disconnect.
 - Idle BLE client timeout clears any active auth session before disconnecting the client.
 
-## Auth Response Algorithm
+### Auth Response Algorithm
 
 The firmware, Android app, and iOS app must match this exactly:
 
@@ -192,7 +246,7 @@ command = "AUTHRESP " + response
 The challenge is 16 random bytes encoded as 32 uppercase hex characters. The PIN
 or passphrase is never written to BLE.
 
-## Mobile App Architecture
+### Mobile App Architecture
 
 ```mermaid
 flowchart LR
@@ -240,69 +294,6 @@ is denied or revoked while the app is active.
 Launcher icons are packaging resources only. Android uses `mipmap` PNGs declared
 from `AndroidManifest.xml`; iOS uses the `AppIcon` asset catalog selected by the
 Xcode project.
-
-## Access Roster (Newhaven 2.1, in progress)
-
-Newhaven 2.1 replaces the shared passphrase with one key per phone. The first
-piece is the library in `lib/gate_access/`. The current firmware does not use
-it yet. The BLE and TLS transport that will call it comes later.
-
-The library has three layers. Each layer includes only the layers below it.
-
-```mermaid
-flowchart LR
-    Handler["Request handler (later)"] --> Registry
-    subgraph application
-        Registry["AccessRegistry"] --> Port["RosterRepository port"]
-    end
-    subgraph domain
-        Roster["Roster, Device, labels: rules, no I/O"]
-    end
-    subgraph infrastructure
-        Nvs["NvsRosterRepository: gate_access partition"] --> Codec["roster_codec: version 1 bytes"]
-    end
-    Registry --> Roster
-    Nvs -. implements .-> Port
-    Codec --> Roster
-```
-
-The roster stores each phone's ID, label and unit. It does not store the
-phone's certificate. The TLS layer will hash the certificate a phone presents
-and look up that ID.
-
-Roster rules:
-
-- One Owner and up to 16 tenants. Each phone is identified by the SHA-256 of its public key.
-- Nobody has a role until the Owner is set up. Owner setup is a local USB step.
-- Only the Owner grants, removes, enables or disables tenants.
-- The Owner and enabled tenants may open the pedestrian gate. Disabled tenants may not.
-- Repeating a request that already holds returns `Ok` and saves nothing.
-- Labels are UTF-8, at most 48 bytes. Units are at most 24 bytes. Control and bidi characters are refused.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Unavailable
-    Unavailable --> Blank: load finds nothing saved
-    Unavailable --> Ready: load decodes a valid roster
-    Blank --> Ready: Owner setup saved
-    Ready --> Ready: change saved, or save failed and saved copy reloaded
-    Ready --> Unavailable: save failed and reload failed
-    Unavailable --> Blank: USB erase
-    Ready --> Blank: USB erase
-```
-
-A damaged or unreadable record stays `Unavailable`, so every phone has no role.
-Only an explicit USB erase makes the gate ready for a new Owner.
-
-## Build And Verification Matrix
-
-| Area changed | Minimum command | Extra verification |
-| --- | --- | --- |
-| Firmware | `pio run -e esp32-usb-c-38pin` | Bench relay click test; supervised gate test before live use. |
-| `lib/gate_access` | `pio test -e native` | ESP32 compile once the firmware includes it. |
-| Android | `cd android-app && ./gradlew testDebugUnitTest --tests com.newhaven.gate.BlePermissionPolicyTest && ./gradlew assembleDebug` | Real Android BLE scan/connect/auth/trigger test. |
-| iOS | `xcodebuild -project ios-app/D5EvoBleGate.xcodeproj -scheme D5EvoBleGate -sdk iphonesimulator -configuration Debug build` | Real iPhone BLE scan/connect/auth/trigger test. |
-| Docs only | `rg` consistency checks | Confirm diagrams match code paths. |
 
 ## Safety Notes
 

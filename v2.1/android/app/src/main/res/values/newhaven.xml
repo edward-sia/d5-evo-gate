@@ -1,0 +1,14 @@
+<resources>
+    <color name="nh_paper">#FFFFFF</color>
+    <color name="nh_ink">#13283C</color>
+    <color name="nh_sub">#536475</color>
+    <color name="nh_action">#123F68</color>
+    <color name="nh_on_action">#FFFFFF</color>
+    <color name="nh_soft">#EFF3F6</color>
+    <color name="nh_link">#174E81</color>
+    <color name="nh_good">#11684E</color>
+    <color name="nh_bad">#AB3028</color>
+    <color name="nh_line">#DCE2E6</color>
+    <color name="nh_warning">#FFF3DB</color>
+    <color name="nh_warning_text">#784806</color>
+</resources>
