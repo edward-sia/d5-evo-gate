@@ -9,7 +9,7 @@ import { after, test } from "node:test";
 const work = mkdtempSync(join(tmpdir(), "newhaven-registry-"));
 after(() => rmSync(work, {recursive: true, force: true}));
 const tests = import.meta.dirname;
-const lib = resolve(tests, "../firmware/lib/gate_access/src");
+const lib = resolve(tests, "../../firmware/lib/gate_access/src");
 const openssl = process.env.OPENSSL_PREFIX ?? "/opt/homebrew/opt/openssl";
 const baseline = process.env.BASELINE_DIR;
 const compile = (...args: string[]) => execFileSync("c++", [

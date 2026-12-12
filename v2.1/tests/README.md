@@ -11,18 +11,21 @@ outside `/opt/homebrew/opt/openssl`. Use an OpenSSL build that supports
 
 ```sh
 pio test -d firmware -e native
-node --test tests/*.test.mts
-python3 -m unittest discover -s tests -p test_owner.py
-node tests/native-trust/run.mts
-node tests/build-trust.mts
+node --test tests/*/*.test.mts
+python3 -m unittest discover -s tests/tools -p test_owner.py
+node tests/trust/run.mts
+node tests/trust/build.mts
 node tests/run.mts
 ```
 
 - PlatformIO exercises access decisions, storage faults, mailbox handling,
   timing and cooldown on the host. See [firmware](../firmware/README.md)
   for platform flags and the six board profiles.
-- Node tests check the shared contract, Apple issuer, offline certificate
-  tools, NVS adapter and record serialization. The NVS fake models
+- [Firmware checks](firmware/) reject retired build flags and invalid board
+  combinations. [Protocol](protocol/) covers shared frames and the Apple
+  issuer. [Tools](tools/) checks offline certificate handling and simulates
+  the local serial interface. [Storage](storage/) runs the NVS adapter and
+  registry serialization checks. The NVS fake models
   selected failures and cannot establish physical flash behavior.
 - Native trust compares platform decisions, including differing treatment
   of expired anchors. Build trust checks release inputs with disposable
@@ -43,7 +46,7 @@ directory. Use the same export for the storage and interoperability tests.
 ```sh
 export BASELINE_DIR="$(mktemp -d)"
 git -C .. archive 36cd251abe5746a2ea18f9e305f965e9140c55b1 | tar -x -C "$BASELINE_DIR"
-node --test tests/registry.test.mts
+node --test tests/storage/registry.test.mts
 node tests/run.mts
 ```
 
@@ -57,9 +60,15 @@ regrant. Each client/controller combination also checks gate renewal,
 same-key phone certificate replacement and expiry. The standard run omits
 the original checkout dependency.
 
+The main matrix restarts the controller for each request. The separate
+[session reset test](compatibility/session_reset.cpp) keeps one controller
+process alive across successive authenticated peers. It drops a simulated
+PED reply, reconnects as Owner and retries the stale tenant request to
+verify that the reservation prevents a second pulse. The host uses fixed
+time and an always-ready simulated output. Capacity tests combine sealed
+synthetic schema 1 and schema 2 records to check rejection of all 63
+incomplete combinations. They never convert installed data.
+
 See [Android](../android/README.md) and [iOS](../ios/README.md) for
-platform checks. The controller process restarts for each request, uses a
-fixed clock and has an always-ready simulated output. Separate unit tests
-exercise connection reset, reservations and lost replies. The host harness
-does not exercise physical BLE, the
-mobile hardware keystores, NVS flash, relay contacts or an installed gate.
+platform checks. No host test establishes physical BLE behavior, mobile
+hardware key protection, flash reliability, contact timing or gate position.

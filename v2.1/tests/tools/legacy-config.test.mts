@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { configure } from "../tools/legacy-config.mts";
+import { configure } from "../../tools/legacy-config.mts";
 
 test("private build input is explicit, bounded and never overwritten", () => {
   const dir = mkdtempSync(join(tmpdir(), "d5-legacy-"));

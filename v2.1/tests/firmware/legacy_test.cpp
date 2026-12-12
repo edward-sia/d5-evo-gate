@@ -1,4 +1,4 @@
-#include "legacy.h"
+#include "legacy/legacy.h"
 #include <cassert>
 #include <cstring>
 #include <cstdio>

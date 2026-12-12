@@ -1,4 +1,4 @@
-package com.newhaven.gate;
+package com.newhaven.gate.core.data.transport;
 
 import java.io.*;
 import java.nio.file.*;
@@ -17,14 +17,14 @@ public final class NativeTrust {
     private static X509TrustManager verifier(String anchor, String time) throws Exception {
         var root = cert(anchor);
         var pin = cert("original");
-        if (time.equals("now")) return AccessTLS.gateTrust(root, pin, "gate.local");
+        if (time.equals("now")) return GateTrust.gateTrust(root, pin, "gate.local");
 
         var params = new PKIXBuilderParameters(Set.of(new TrustAnchor(root, null)), null);
         params.setDate(Date.from(Instant.parse(time)));
         params.setRevocationEnabled(false);
         var factory = TrustManagerFactory.getInstance("PKIX");
         factory.init(new CertPathTrustManagerParameters(params));
-        return AccessTLS.pinnedTrust((X509TrustManager) factory.getTrustManagers()[0], pin, "gate.local");
+        return GateTrust.pinnedTrust((X509TrustManager) factory.getTrustManagers()[0], pin, "gate.local");
     }
 
     private static String reason(CertificateException rejection) throws CertificateException {

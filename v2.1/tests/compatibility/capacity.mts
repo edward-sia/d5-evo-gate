@@ -11,6 +11,29 @@ function word(n: number) {
   return b;
 }
 
+function writeRecords(directory: string, primary: Buffer, ped: Buffer) {
+  const records = {
+    primary, mirror: primary, seal: sha(primary),
+    ped_primary: ped, ped_mirror: ped, ped_seal: sha(ped),
+  };
+  mkdirSync(directory);
+  for (const [name, bytes] of Object.entries(records)) {
+    writeFileSync(join(directory, name + ".bin"), bytes);
+  }
+}
+
+function previousRoster(gate: Buffer, devices: Buffer[]) {
+  const owner = devices[0].subarray(0, 32);
+  const removed = devices[9].subarray(0, 32);
+  const receipts = Array.from({length: 8}, (_, i) =>
+    Buffer.concat([owner, Buffer.alloc(16, i + 1), Buffer.alloc(32, i + 1), word(20 - i)]));
+  return Buffer.concat([
+    Buffer.from("D5R\x01"), gate, word(20), Buffer.of(2), Buffer.alloc(32, 55),
+    devices[0], Buffer.of(8), ...devices.slice(1, 9),
+    Buffer.of(2), Buffer.alloc(32, 91), removed, Buffer.of(8), ...receipts,
+  ]);
+}
+
 function maximumLeaf(dir: string, index: number) {
   const key = join(dir, "capacity.key");
   execFileSync("openssl", [
@@ -73,12 +96,9 @@ export function capacity(dir: string) {
     Buffer.of(1), Buffer.alloc(32, 91), Buffer.of(0),
   ]);
   const ped = Buffer.concat([Buffer.from("D5P\x02"), gate, Buffer.alloc(17 * 24)]);
-  const records = { primary, mirror: primary, seal: sha(primary), ped_primary: ped, ped_mirror: ped, ped_seal: sha(ped) };
-  mkdirSync(join(cwd, "current"));
-  for (const [name, bytes] of Object.entries(records)) {
-    writeFileSync(join(cwd, "current", name + ".bin"), bytes);
-    writeFileSync(join(cwd, name + ".bin"), Buffer.alloc(bytes.length));
-  }
+  writeRecords(join(cwd, "current"), primary, ped);
+  writeRecords(join(cwd, "previous"), previousRoster(gate, devices),
+    Buffer.concat([Buffer.from("D5P\x01"), gate, Buffer.alloc(9 * 96)]));
   execFileSync(join(dir, "unit"), ["capacity"], { cwd, stdio: "inherit" });
   if (process.env.NVS_PYTHON) {
     execFileSync(process.env.NVS_PYTHON,

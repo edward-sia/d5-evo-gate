@@ -1,5 +1,6 @@
-#include "session.h"
-#include "tls_session.h"
+#include "tls/session.h"
+#include "tls/tls_session.h"
+#include "transport/diagnostics.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -54,11 +55,16 @@ bool processRequest(const uint8_t* data, size_t size, uint8_t* reply, size_t& le
 }
 }
 
+void verifySessionReset(const access_v2::Id& gate);
+
 int main(int argc, char** argv) {
   using namespace access_v2;
   std::filesystem::create_directory("state");
-  transport::configureTLS();
-  authority.load(transport::certificate);
+  authority.load(transport::configureTLS());
+  if (argc == 2 && !strcmp(argv[1], "--session-reset")) {
+    verifySessionReset(authority.gate());
+    return 0;
+  }
   if (argc == 2) {
     std::ifstream file(argv[1], std::ios::binary);
     uint8_t bytes[kMaxDer + 1];
@@ -82,10 +88,10 @@ int main(int argc, char** argv) {
     ssize_t count = read(STDIN_FILENO, bytes, sizeof(bytes));
     if (count <= 0) break;
     if (!transport::advanceTLS(bytes, count)) return 1;
-    while (transport::outgoing.used) {
-      auto size = transport::outgoing.take(bytes, sizeof(bytes));
+    while (transport::hasOutput()) {
+      auto size = transport::takeOutput(bytes, sizeof(bytes));
       if (write(STDOUT_FILENO, bytes, size) != ssize_t(size)) return 1;
     }
   }
-  return transport::stage == transport::Stage::Replied ? 0 : 1;
+  return transport::replied() ? 0 : 1;
 }

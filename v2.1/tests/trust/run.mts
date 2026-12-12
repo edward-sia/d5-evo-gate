@@ -12,7 +12,8 @@ if (process.argv.length > 3 || (simulator !== undefined && !/^[0-9a-f-]{36}$/i.t
   throw new Error("Optional argument must identify a disposable booted iOS simulator");
 const here = fileURLToPath(new URL(".", import.meta.url));
 const repo = join(here, "../..");
-const java = join(repo, "android/app/src/main/java/com/newhaven/gate");
+const gateTLS = ["Identity/GateSecurityError.swift", "Bluetooth/GateTLS.swift"]
+  .map(path => join(repo, "ios/Newhaven/Core", path));
 const work = mkdtempSync(join(tmpdir(), "gate-trust-"));
 function run(tool: string, ...args: string[]) {
   return execFileSync(tool, args, {
@@ -134,16 +135,16 @@ function verify(platform: string, output: string) {
 try {
   fixtures();
   writeFileSync(join(work, "cases"), cases.map(c => [c.anchor, c.leaf, c.time].join(" ")).join("\n") + "\n");
-  run("javac", "-d", ".", "-sourcepath", join(repo, "android/app/src/main/java"), join(java, "AccessProtocol.java"), join(java, "AccessTLS.java"), join(here, "NativeTrust.java"));
-  verify("JDK", run("java", "-cp", ".", "com.newhaven.gate.NativeTrust"));
-  run("swiftc", "-module-cache-path", join(work, "cache"), join(repo, "ios/Newhaven/Infrastructure/GateTLS.swift"), join(here, "main.swift"), "-o", "apple");
+  run("javac", "-d", ".", "-sourcepath", join(repo, "android/app/src/main/java"), join(here, "NativeTrust.java"));
+  verify("JDK", run("java", "-cp", ".", "com.newhaven.gate.core.data.transport.NativeTrust"));
+  run("swiftc", "-module-cache-path", join(work, "cache"), ...gateTLS, join(here, "main.swift"), "-o", "apple");
   verify("macOS", run("./apple"));
   if (simulator) {
     const sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path").trim();
     const binary = join(work, "sim-apple");
     run("xcrun", "--sdk", "iphonesimulator", "swiftc", "-target", process.arch === "arm64"
       ? "arm64-apple-ios17.0-simulator" : "x86_64-apple-ios17.0-simulator", "-sdk", sdk,
-      "-module-cache-path", join(work, "sim-cache"), join(repo, "ios/Newhaven/Infrastructure/GateTLS.swift"),
+      "-module-cache-path", join(work, "sim-cache"), ...gateTLS,
       join(here, "main.swift"), "-o", binary);
     verify("iOS Simulator", run("xcrun", "simctl", "spawn", simulator, binary));
   }

@@ -10,7 +10,7 @@ export function renewFixture(dir: string) {
   const current = join(dir, ".gate-local/v2");
   const pin = readFileSync(join(current, "public/pin.hex"), "utf8").trim();
   const issuer = createHash("sha256").update(readFileSync(join(current, "public/root.der"))).digest("hex");
-  execFileSync(process.execPath, [join(import.meta.dirname, "../tools/renew-gate.mts"),
+  execFileSync(process.execPath, [join(import.meta.dirname, "../../tools/renew-gate.mts"),
     "--current", current, "--keys", current, "--pin", pin, "--issuer", issuer,
     "--days", "120", "--out", join(dir, "renewed")], {cwd: dir, stdio: "pipe"});
 }

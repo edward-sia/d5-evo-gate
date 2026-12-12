@@ -1,4 +1,4 @@
-#include "session.h"
+#include "tls/session.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -61,7 +61,7 @@ static void capacityTrial() {
   std::copy_n(store.records[0].begin()+4, gate.size(), gate.begin());
   Memory old;
   for (int i = 0; i < 6; ++i) {
-    std::ifstream file(std::string(names[i]) + ".bin", std::ios::binary);
+    std::ifstream file(std::string("previous/") + names[i] + ".bin", std::ios::binary);
     assert(file);
     old.records[i].assign(std::istreambuf_iterator<char>(file), {});
   }

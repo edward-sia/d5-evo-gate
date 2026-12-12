@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 VECTOR = json.loads((ROOT / "protocol/fixtures/wire.json").read_text())
 SPEC = importlib.util.spec_from_file_location("owner", ROOT / "tools/owner.py")
 owner = importlib.util.module_from_spec(SPEC)

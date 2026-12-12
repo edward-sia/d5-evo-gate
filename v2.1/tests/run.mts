@@ -1,5 +1,5 @@
-import { issuePhone } from "./issue-phone.mts";
-import { registrySources } from "./registry-sources.mts";
+import { issuePhone } from "./protocol/issue-phone.mts";
+import { registrySources } from "./storage/registry-sources.mts";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,8 +7,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
-import { continuity, renewFixture } from "./continuity.mts";
-import { capacity } from "./capacity.mts";
+import { continuity, renewFixture } from "./compatibility/continuity.mts";
+import { capacity } from "./compatibility/capacity.mts";
 
 process.umask(0o077);
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -51,16 +51,22 @@ function prepare(dir: string) {
 function compileController(dir: string, output: string, identity: string, implementation?: string) {
   const src = implementation ? join(implementation, "src/access_v2") : source;
   const lib = implementation ? join(implementation, "lib/access_registry/src") : registry;
-  const harness = implementation ? join(implementation, "test/access_v2") : tests;
-  const file = output === "unit" ? "protocol_test.cpp" : "controller.cpp";
-  run(dir, "c++", ["-std=c++17", "-Wall", "-Wextra", "-Werror", "-DD5_ACCESS_V2",
+  const unit = output === "unit";
+  const harness = implementation ? join(implementation, "test/access_v2/controller.cpp")
+    : join(tests, unit ? "firmware/protocol_test.cpp" : "compatibility/controller.cpp");
+  const modules = implementation
+    ? ["protocol", "identity", "session", "local_setup"]
+    : ["application/owner_setup", "protocol/setup_line", "protocol/protocol",
+       "tls/identity", "tls/session", ...(unit ? [] : ["tls/tls_session"])];
+  run(dir, "c++", ["-std=c++17", "-Wall", "-Wextra", "-Werror",
     "-I.", "-I" + identity, "-I" + src, "-I" + lib,
-    ...(implementation ? ["-I" + join(implementation, "bench/src")] : []),
-    "-I" + join(mbed, "include"), "-I" + join(openssl, "include"), join(harness, file),
-    ...["protocol", "identity", "session", "local_setup"].map(name => join(src, name + ".cpp")),
+    ...(implementation ? ["-DD5_ACCESS_V2", "-I" + join(implementation, "bench/src")] : []),
+    "-I" + join(mbed, "include"), "-I" + join(openssl, "include"), harness,
+    ...(!implementation && !unit ? [join(tests, "compatibility/session_reset.cpp")] : []),
+    ...modules.map(name => join(src, name + ".cpp")),
     ...(implementation ? [join(lib, "access_registry.cpp")] : registrySources),
     "-L" + join(mbed, library), "-L" + join(openssl, "lib"),
-    "-lmbedtls", "-lmbedx509", "-lmbedcrypto", "-lcrypto", "-o", output]);
+    "-lmbedtls", "-lmbedx509", "-lmbedcrypto", "-lssl", "-lcrypto", "-o", output]);
 }
 
 function controllerTests(dir: string) {
@@ -68,7 +74,7 @@ function controllerTests(dir: string) {
   run(dir, "./unit", []);
   run(dir, "c++", ["-std=c++17", "-Wall", "-Wextra", "-Werror", "-DD5_LEGACY_COMPAT",
     "-I" + source, "-I" + registry, "-I" + join(openssl, "include"),
-    join(tests, "legacy_test.cpp"), join(source, "legacy.cpp"),
+    join(tests, "firmware/legacy_test.cpp"), join(source, "legacy/legacy.cpp"),
     "-L" + join(openssl, "lib"), "-lcrypto", "-o", "legacy-test"]);
   run(dir, "./legacy-test", []);
   capacity(dir);
@@ -77,21 +83,21 @@ function controllerTests(dir: string) {
 function compilePhones(dir: string, label: string, implementation?: string) {
   const android = implementation ? join(implementation, "android-app/access") : join(repo, "android/app");
   const java = join(android, "src/main/java");
-  const base = join(java, "com/newhaven/gate");
-  run(dir, "javac", ["-d", label, "-sourcepath", java, join(base, "AccessProtocol.java"),
-    join(base, "AccessTLS.java"), join(android, "host/ControllerTrial.java")]);
+  const entry = implementation ? "com.newhaven.gate.ControllerTrial" : "com.newhaven.gate.core.data.transport.ControllerTrial";
+  run(dir, "javac", ["-d", label, "-sourcepath", java, join(android, "host/ControllerTrial.java")]);
   const swift = implementation ? [
     "bench/iphone/GateTLS.swift", "bench/iphone/PhoneIdentity.swift",
     "ios-app/V2/AccessProtocol.swift", "ios-app/D5EvoBleGateTests/HostProbe.swift",
   ].map(file => join(implementation, file)) : [
-    "Newhaven/Infrastructure/GateTLS.swift", "Newhaven/Infrastructure/PhoneCertificate.swift",
-    "Newhaven/Infrastructure/GateTrust.swift", "Newhaven/Domain/Access.swift",
-    "Newhaven/Domain/JoinRequest.swift", "Newhaven/Protocol/AccessProtocol.swift",
-    "NewhavenTests/HostProbe.swift",
+    "Newhaven/Core/Identity/GateSecurityError.swift", "Newhaven/Core/Identity/CertificateKey.swift",
+    "Newhaven/Core/Identity/GateTrust.swift", "Newhaven/Core/Identity/JoinRequestCodec.swift",
+    "Newhaven/Core/Bluetooth/GateTLS.swift", "Newhaven/Core/Domain/Access.swift",
+    "Newhaven/Core/Domain/JoinRequest.swift", "Newhaven/Core/Domain/AccessError.swift",
+    "Newhaven/Core/Protocol/AccessProtocol.swift", "NewhavenTests/Host/HostProbe.swift",
   ].map(file => join(repo, "ios", file));
   run(dir, "swiftc", [...swift, "-o", label + "-apple"]);
   return {
-    Android: (step: string) => run(dir, "java", ["-cp", label, "com.newhaven.gate.ControllerTrial", step]),
+    Android: (step: string) => run(dir, "java", ["-cp", label, entry, step]),
     iPhone: (step: string) => run(dir, "./" + label + "-apple", [step]),
   };
 }
@@ -130,6 +136,14 @@ try {
   compileController(dir, "current-controller", ".gate-local/v2");
   compileController(dir, "current-renewed", "renewed");
   const current = compilePhones(dir, "current");
+  copyFileSync(join(dir, "current-controller"), join(dir, "controller"));
+  current.iPhone("share");
+  current.Android("grant");
+  run(dir, "./controller", ["--session-reset"]);
+  assert.equal(readFileSync(join(dir, "pulses"), "utf8"), "PED\n");
+  console.log("Peer changes after a lost reply preserved one simulated PED");
+  rmSync(join(dir, "state"), {recursive: true});
+  rmSync(join(dir, "pulses"));
   const profiles = [{name: "current", clients: current}];
   if (reference) {
     assert.deepEqual(readFileSync(join(reference, "test/fixtures/access-v2/wire.json")),

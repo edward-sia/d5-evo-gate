@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-const fixtures = resolve(import.meta.dirname, "../protocol/fixtures");
+const fixtures = resolve(import.meta.dirname, "../../protocol/fixtures");
 const fixture = (name: string) => readFileSync(join(fixtures, name), "utf8").trim();
 const wire = JSON.parse(fixture("wire.json"));
 const sha = (value: Buffer) => createHash("sha256").update(value).digest("hex");

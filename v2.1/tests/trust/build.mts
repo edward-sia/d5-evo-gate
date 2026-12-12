@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 process.umask(0o077);
-const repo = fileURLToPath(new URL("../", import.meta.url));
+const repo = fileURLToPath(new URL("../../", import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), "newhaven-build-"));
 const current = join(dir, ".gate-local/v2");
 const pub = join(current, "public");
@@ -22,7 +22,7 @@ try {
   const pin = readFileSync(join(pub, "pin.hex"), "utf8").trim();
   const other = "0".repeat(64);
   function apple(ok: boolean, expected = pin) {
-    const result = spawnSync("/bin/bash", [join(repo, "ios/Newhaven/verify-public-trust.sh")], {
+    const result = spawnSync("/bin/bash", [join(repo, "ios/Scripts/verify-public-trust.sh")], {
       env: {...process.env, SRCROOT: ios, CONFIGURATION: "Release", D5_V2_GATE_PIN: expected},
     });
     assert.ifError(result.error);

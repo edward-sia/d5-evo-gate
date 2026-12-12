@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, test } from "node:test";
 
-const tools = resolve(import.meta.dirname, "../tools");
+const tools = resolve(import.meta.dirname, "../../tools");
 const work = mkdtempSync(join(tmpdir(), "renew-test-"));
 after(() => rmSync(work, { recursive: true, force: true }));
 function identity(name: string) {
