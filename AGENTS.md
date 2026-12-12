@@ -49,6 +49,13 @@ blank or retry an uncertain movement.
 - Keep access rules in domain, orchestration in application and storage
   and codecs in infrastructure. Dependencies point inward. Never use the
   namespace `access` on ESP32. Use C++11 with strict warnings for native code.
+- In v2.1 keep the Java and Swift domains independently compilable. Put
+  platform APIs and protocol conversion outside them. Organize screens by
+  feature and mirror those boundaries in tests. Keep Xcode groups aligned
+  with the filesystem. Update host compile inputs whenever sources move.
+- Keep simulated permissions, credentials and roles in tests. Exercise
+  the real Activity or SwiftUI screens with injected dependencies. Never
+  ship test roles, transport switches or a software key fallback.
 - Put native tests under `v2.1/firmware/test/<layer>/test_*/`. Include the
   production header and Unity directly so PlatformIO discovers the libraries.
 - For source changes run the relevant commands in the [test guide](v2.1/tests/README.md)

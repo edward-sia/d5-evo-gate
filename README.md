@@ -14,6 +14,15 @@ independently. Both generations retain the existing mobile app identifiers.
 Installing a build can replace the existing app. No installation, controller
 update or re-enrollment is needed to review the source.
 
+## Finding v2.1 code
+
+| Area | Start here |
+| --- | --- |
+| Android | [Features](v2.1/android/app/src/main/java/com/newhaven/gate/feature/) for phone, Owner and enrollment screens. [Core](v2.1/android/app/src/main/java/com/newhaven/gate/core/) for access state, protocol, presentation and platform adapters. |
+| iOS | [App](v2.1/ios/Newhaven/App/) for composition and routes. [Features](v2.1/ios/Newhaven/Features/) for screens. [Core](v2.1/ios/Newhaven/Core/) for rules, identity, persistence and Bluetooth. |
+| Firmware | [Controller](v2.1/firmware/src/) for the device and its transport. [Gate access](v2.1/firmware/lib/gate_access/src/) for membership, movement reservations and storage. |
+| Verification | [Shared protocol fixtures](v2.1/protocol/fixtures/) and [offline suites](v2.1/tests/README.md). |
+
 ## Using v2.1
 
 1. On a tenant phone, open **Request code** and show or share the request.
@@ -40,6 +49,11 @@ On Linux, use the [OpenSSL linker flags](v2.1/firmware/README.md).
 ```bash
 pio test -d v2.1/firmware -e native
 ```
+
+The previous Bluetooth checkout used `.gate-local/v2/` at the repository
+root. The new projects use `v2.1/.gate-local/v2/`. The generator only
+checks its current directory. Never generate a replacement for an installed
+gate. Use the approved public fingerprint to verify existing build inputs.
 
 For a **disposable development checkout only**, create matching synthetic
 credentials in the ignored v2.1 folder. Requires Node.js with TypeScript

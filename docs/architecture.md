@@ -40,6 +40,18 @@ application coordinates roster changes and PED reservations. Infrastructure
 encodes records, verifies their SHA-256 digests and accesses the dedicated
 NVS partition. A change in grant generation invalidates the previous token.
 
+- [Membership](../v2.1/firmware/lib/gate_access/src/domain/membership.cpp)
+  checks authorization and validates the operation before computing a receipt.
+  A matching saved request returns its original result before the stale
+  revision check. A no-op leaves the revision and flash untouched.
+- [Movement](../v2.1/firmware/lib/gate_access/src/domain/movement.cpp)
+  decides whether the next token may be consumed. The
+  [registry](../v2.1/firmware/lib/gate_access/src/application/registry.cpp)
+  writes the reservation before the controller can call the output driver.
+- [Verified records](../v2.1/firmware/lib/gate_access/src/infrastructure/verified_records.cpp)
+  owns readback and the commit sequence. Public command numbers and
+  internal receipt operation numbers have separate meanings.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Unavailable
@@ -56,6 +68,20 @@ between copies can leave all phones without access. There is no automatic
 fallback to an older roster or automatic erase. PED consumes a reservation
 before asking the driver to pulse. A failure after reservation may still
 report Busy. Neither a successful receipt nor a later status reveals position.
+
+### Phone boundaries
+
+Both apps use the same protocol examples and keep their platform-specific
+decision order. Android's Activity connects the phone, Owner and enrollment
+features to a session. The session decides when readback resolves a pending
+write. Its preferences adapter stores the result. On iOS, the app model
+coordinates features and delegates certificate checks, Bluetooth and the
+Keychain journal to Core. The SwiftUI design system provides shared views.
+Neither domain needs the UI toolkit to compile.
+
+The UI tests use the real Android Activity and SwiftUI views. Android
+supplies a fake gate before the Activity starts. iOS runs the screens in
+a simulator-only navigation host. Neither changes the shipping identity.
 
 See the [firmware profiles](../v2.1/firmware/README.md), [host verification](../v2.1/tests/README.md)
 and [version map](../README.md).
