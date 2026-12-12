@@ -1,6 +1,8 @@
-package com.newhaven.gate;
+package com.newhaven.gate.core.data.transport;
 
-import static com.newhaven.gate.AccessProtocol.*;
+import static com.newhaven.gate.core.domain.Access.*;
+import static com.newhaven.gate.core.protocol.AccessProtocol.*;
+import static com.newhaven.gate.core.protocol.EnrollmentCode.*;
 
 import java.io.EOFException;
 import java.nio.file.Files;
