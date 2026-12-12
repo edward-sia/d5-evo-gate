@@ -15,6 +15,8 @@
   verified write order and failure handling. Never substitute an older roster
   codec or retry uncertain PED output. Keep optional legacy paths behind
   `D5_LEGACY_COMPAT`.
+- Keep `lib/roster_reference/` excluded from all ESP32 profiles. Its
+  original host tests exercise a separate prototype.
 - Keep optional `include/app_config_local.h` private to this project. Preserve
   physical profile assertions and isolated cooldown overrides.
 - Run the [platform-specific native tests and profile builds](README.md) with synthetic

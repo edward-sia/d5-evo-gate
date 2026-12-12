@@ -33,6 +33,11 @@ a provisioned controller.
 
 ## Control flow
 
+The running controller uses `lib/gate_access/`. The earlier prototype from
+main lives in `lib/roster_reference/` for its original native tests only.
+The ESP32 profiles exclude it. Its single-record format and role values
+are incompatible with the Bluetooth registry.
+
 1. The ESP32 accepts one peer. Acknowledged writes feed a bounded mailbox.
    The Arduino loop handles TLS 1.2 and waits for each indication confirmation.
    Each connection carries one framed [v3 operation](../protocol/README.md).
