@@ -3,7 +3,7 @@
 
 #include "domain/label.h"
 
-using namespace gate_access;
+using namespace access_v2;
 
 namespace {
 
@@ -18,9 +18,9 @@ const char kSurrogate[] = "\xed\xa0\x80";
 const char kTruncated[] = "\xe2\x82";
 const char kAboveUnicode[] = "\xf4\x90\x80\x80";
 
-bool valid(const char* text) { return isValidLabel(text, kMaxLabelBytes, true); }
+bool valid(const char* text) { return isValidLabel(text, kMaxLabel, true); }
 
-}  // namespace
+}
 
 void setUp() {}
 
@@ -33,9 +33,9 @@ void test_accepts_plain_and_unicode_text() {
 }
 
 void test_empty_text_is_valid_only_when_optional() {
-  TEST_ASSERT_TRUE(isValidLabel("", kMaxUnitBytes, false));
-  TEST_ASSERT_FALSE(isValidLabel("", kMaxLabelBytes, true));
-  TEST_ASSERT_FALSE(isValidLabel(nullptr, kMaxLabelBytes, false));
+  TEST_ASSERT_TRUE(isValidLabel("", kMaxUnit, false));
+  TEST_ASSERT_FALSE(isValidLabel("", kMaxLabel, true));
+  TEST_ASSERT_FALSE(isValidLabel(nullptr, kMaxLabel, false));
 }
 
 void test_rejects_leading_and_trailing_spaces() {
@@ -59,12 +59,12 @@ void test_rejects_malformed_utf8() {
 }
 
 void test_length_is_counted_in_bytes() {
-  char text[kMaxLabelBytes + 2];
+  char text[kMaxLabel + 2];
   memset(text, 'a', sizeof(text));
-  text[kMaxLabelBytes] = 0;
+  text[kMaxLabel] = 0;
   TEST_ASSERT_TRUE(valid(text));
-  text[kMaxLabelBytes] = 'a';
-  text[kMaxLabelBytes + 1] = 0;
+  text[kMaxLabel] = 'a';
+  text[kMaxLabel + 1] = 0;
   TEST_ASSERT_FALSE(valid(text));
 }
 

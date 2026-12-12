@@ -1,5 +1,6 @@
 #pragma once
 
+#include "domain/label.h"
 #include <array>
 #include <stddef.h>
 #include <stdint.h>
@@ -11,8 +12,6 @@ using RequestId = std::array<uint8_t, 16>;
 using Revision = uint32_t;
 
 constexpr size_t kMaxDer = 768;
-constexpr size_t kMaxLabel = 48;
-constexpr size_t kMaxUnit = 24;
 constexpr size_t kMaxTenants = 16;
 constexpr size_t kMaxRevoked = 32;
 constexpr size_t kMaxReceipts = 8;
@@ -68,6 +67,7 @@ struct PedHistory {
 
 using History = PedHistory[kMaxTenants + 1];
 
+bool sameVerifier(const Id& left, const Id& right);
 bool validDevice(const Device& device);
 bool contains(const Id* list, size_t count, const Id& id);
 const Device* findMember(const State& state, const Id& id);

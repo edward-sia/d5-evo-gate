@@ -92,14 +92,12 @@ bool saveHistory(Store& store, const Id& gate, const History& history) {
   return commit(store, movement, movementBytes, [&](Writer& w) { return encodeHistory(w, gate, history); });
 }
 
-bool receiptDigest(const Id& gate, const Id& actor, const RequestId& request, Revision revision,
-                   uint8_t operation, const Device* added, const Id* target,
-                   const Id* verifier, Id& digest) {
+bool receiptDigest(const Id& gate, Revision expected, const MembershipChange& change, Receipt& receipt) {
   uint8_t bytes[operationBytes];
   Writer w(bytes, sizeof(bytes));
-  return w.put(registryTag, 4) && w.put(gate) && w.put(actor) && w.put(request) &&
-         w.revision(revision) && w.byte(operation) && (!added || w.device(*added)) &&
-         (!target || w.put(*target)) && (!verifier || w.put(*verifier)) &&
-         hash(bytes, w.size, digest);
+  return w.put(registryTag, 4) && w.put(gate) && w.put(receipt.actor) && w.put(receipt.request) &&
+         w.revision(expected) && w.byte(static_cast<uint8_t>(change.operation)) &&
+         (!change.added || w.device(*change.added)) && (!change.target || w.put(*change.target)) &&
+         (!change.verifier || w.put(*change.verifier)) && hash(bytes, w.size, receipt.digest);
 }
 }

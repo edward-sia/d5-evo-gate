@@ -2,11 +2,11 @@
 
 #include <stddef.h>
 
-namespace gate_access {
+namespace access_v2 {
 
-constexpr size_t kMaxLabelBytes = 48;
-constexpr size_t kMaxUnitBytes = 24;
+constexpr size_t kMaxLabel = 48;
+constexpr size_t kMaxUnit = 24;
 
 bool isValidLabel(const char* text, size_t maxBytes, bool required);
 
-}  // namespace gate_access
+}

@@ -1,6 +1,8 @@
-#include "mailbox.h"
-#include "link_lifecycle.h"
+#include "transport/mailbox.h"
+#include "transport/link_lifecycle.h"
 #include <unity.h>
+
+using namespace transport;
 
 void setUp() {}
 void tearDown() {}
@@ -123,6 +125,31 @@ void test_closing_waits_for_release_and_reset_restores_mtu() {
   TEST_ASSERT_TRUE(peer.invalid);
 }
 
+void test_new_peer_starts_without_prior_frames_or_confirmations() {
+  PeerLink peer;
+  const uint8_t hello[] = {0, 0, 20};
+  const uint8_t data[] = {0, 1, 42};
+  TEST_ASSERT_TRUE(peer.acceptPeer(3));
+  TEST_ASSERT_TRUE(peer.receiveFrame(3, hello, sizeof(hello)));
+  TEST_ASSERT_TRUE(peer.receiveFrame(3, data, sizeof(data)));
+  peer.indicating = true;
+  ++peer.sendSequence;
+  peer.releasePeer(3);
+  TEST_ASSERT_FALSE(peer.connected());
+  peer.reset();
+  TEST_ASSERT_TRUE(peer.acceptPeer(4));
+  TEST_ASSERT_TRUE(peer.connected());
+  TEST_ASSERT_FALSE(peer.indicating);
+  TEST_ASSERT_EQUAL(1, peer.sendSequence);
+  TEST_ASSERT_EQUAL(0, peer.mailbox.pending.used);
+  TEST_ASSERT_TRUE(peer.receiveFrame(4, hello, sizeof(hello)));
+  TEST_ASSERT_TRUE(peer.receiveFrame(4, data, sizeof(data)));
+  peer.indicating = true;
+  peer.completeIndication(3, false);
+  peer.releasePeer(3);
+  TEST_ASSERT_TRUE(peer.connected() && peer.indicating);
+}
+
 void test_deadline_includes_sixty_seconds_even_at_wrap() {
   TEST_ASSERT_FALSE(sessionExpired(40000, 99999));
   TEST_ASSERT_TRUE(sessionExpired(40000, 100000));
@@ -137,6 +164,7 @@ int main() {
   RUN_TEST(test_sequence_cannot_wrap);
   RUN_TEST(test_only_the_live_peer_can_write_or_complete_an_indication);
   RUN_TEST(test_closing_waits_for_release_and_reset_restores_mtu);
+  RUN_TEST(test_new_peer_starts_without_prior_frames_or_confirmations);
   RUN_TEST(test_deadline_includes_sixty_seconds_even_at_wrap);
   return UNITY_END();
 }

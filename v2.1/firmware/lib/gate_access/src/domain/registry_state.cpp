@@ -1,14 +1,19 @@
 #include "domain/registry_state.h"
-#include "domain/label.h"
 
 #include <algorithm>
 
 namespace access_v2 {
 
+bool sameVerifier(const Id& left, const Id& right) {
+  volatile uint8_t difference = 0;
+  for (size_t i = 0; i < left.size(); ++i) difference = uint8_t(difference | (left[i] ^ right[i]));
+  return difference == 0;
+}
+
 bool validDevice(const Device& device) {
   return device.id != Id{} && device.derSize > 0 && device.derSize <= kMaxDer &&
-         gate_access::isValidLabel(device.label, kMaxLabel, true) &&
-         gate_access::isValidLabel(device.unit, kMaxUnit, false);
+         isValidLabel(device.label, kMaxLabel, true) &&
+         isValidLabel(device.unit, kMaxUnit, false);
 }
 
 bool contains(const Id* list, size_t count, const Id& id) {

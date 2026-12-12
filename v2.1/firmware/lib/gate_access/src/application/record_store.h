@@ -1,5 +1,5 @@
 #pragma once
-#include "domain/registry_state.h"
+#include "domain/membership.h"
 
 namespace access_v2 {
 enum class Record { Primary, Mirror, Seal, PedPrimary, PedMirror, PedSeal };
@@ -16,7 +16,5 @@ class Store {
 bool readRegistry(Store& store, State& state, History& history);
 bool saveRegistry(Store& store, const State& state);
 bool saveHistory(Store& store, const Id& gate, const History& history);
-bool receiptDigest(const Id& gate, const Id& actor, const RequestId& request, Revision revision,
-                   uint8_t operation, const Device* added, const Id* target,
-                   const Id* verifier, Id& digest);
+bool receiptDigest(const Id& gate, Revision expected, const MembershipChange& change, Receipt& receipt);
 }

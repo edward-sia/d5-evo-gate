@@ -1,5 +1,5 @@
-#include "pulse_monitor.h"
-#include "cooldown.h"
+#include "output/pulse_monitor.h"
+#include "output/cooldown.h"
 #include <unity.h>
 using namespace access_v2;
 
@@ -76,7 +76,7 @@ void test_inclusive_diagnostic_band() {
 }
 
 void test_cooldown_restarts_after_reset_and_pulse() {
-  Cooldown cooldown;
+  Cooldown cooldown(5000);
   cooldown.restart(1);
   TEST_ASSERT_FALSE(cooldown.ready(5000000));
   TEST_ASSERT_TRUE(cooldown.ready(5000001));
@@ -87,10 +87,22 @@ void test_cooldown_restarts_after_reset_and_pulse() {
   TEST_ASSERT_TRUE(cooldown.ready(15000000));
 }
 
+void test_custom_cooldown_uses_milliseconds_at_large_uptime() {
+  const int64_t start = 5000000000LL;
+  Cooldown cooldown(2500);
+  cooldown.restart(start);
+  TEST_ASSERT_FALSE(cooldown.ready(start + 2499999));
+  TEST_ASSERT_TRUE(cooldown.ready(start + 2500000));
+  cooldown.restart(start + 2500000);
+  TEST_ASSERT_FALSE(cooldown.ready(start + 4999999));
+  TEST_ASSERT_TRUE(cooldown.ready(start + 5000000));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_interval_bounds_and_latched_faults);
   RUN_TEST(test_inclusive_diagnostic_band);
   RUN_TEST(test_cooldown_restarts_after_reset_and_pulse);
+  RUN_TEST(test_custom_cooldown_uses_milliseconds_at_large_uptime);
   return UNITY_END();
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "application/record_store.h"
+#include "domain/membership.h"
 
 namespace access_v2 {
 class Registry {
@@ -35,11 +36,8 @@ class Registry {
   Result retireLegacy(const Id& actor, const RequestId& request, Revision expected);
 
  private:
-  enum class Operation : uint8_t { Grant = 1, Revoke, Retire, Replace, Recover, Enable, Disable,
-                                   LegacyOn, LegacyOff };
-  Result mutate(Operation op, const Id& actor, const RequestId& request, Revision expected,
-                const Device* added, const Id* target, const Id* newVerifier);
-  Result persist(bool movement = false);
+  Result mutate(const Id& actor, const RequestId& request, Revision expected, const MembershipChange& change);
+  Result persistAuthority();
   Store& store_;
   State state_{};
   PedHistory history_[kMaxTenants + 1]{};

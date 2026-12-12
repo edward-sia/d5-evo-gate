@@ -1,35 +1,29 @@
 #pragma once
 #include <Arduino.h>
 #include <esp_timer.h>
+#include "app_config.h"
 #ifdef D5_ENABLE_PED_OUTPUT
 #include <esp32-hal-rmt.h>
 #include <driver/gpio.h>
-#include "pulse_monitor.h"
+#include "output/pulse_monitor.h"
 #endif
-#include "cooldown.h"
-#include "protocol.h"
+#include "output/cooldown.h"
+#include "application/output.h"
 
 #ifdef D5_LEGACY_COMPAT
-#include "legacy.h"
+#include "legacy/legacy.h"
 #include "legacy_config.h"
 #endif
 
-namespace transport {
-void requireSuccess(int result);
-}
+#include "ble/runtime.h"
+#include "transport/diagnostics.h"
 
 namespace access_v2 {
-bool connected();
-
 class Pedestrian final : public Output {
  public:
   void begin() {
     cooldown_.restart(esp_timer_get_time());
 #ifdef D5_ENABLE_PED_OUTPUT
-    static_assert(AppConfig::kRelayPin == 23 && AppConfig::kRelayActiveLevel == HIGH,
-                  "The physical pilot is wired for active-high GPIO23");
-    static_assert(AppConfig::kRelayPulseMs == 500 && AppConfig::kCooldownMs == 5000,
-                  "Revalidate timing before changing the physical pilot");
     if (gpio_set_level(GPIO_NUM_23, 0) != ESP_OK) transport::requireSuccess(-21);
     pinMode(AppConfig::kRelayPin, OUTPUT);
     digitalWrite(AppConfig::kRelayPin, LOW);
@@ -80,7 +74,7 @@ class Pedestrian final : public Output {
     sample();
     if (!monitor_.idle() || !rmtTransmitCompleted(AppConfig::kRelayPin)) return false;
 #endif
-    return connected() && cooldown_.ready(esp_timer_get_time());
+    return transport::connected() && cooldown_.ready(esp_timer_get_time());
   }
 
   bool pulse() override {
@@ -102,7 +96,7 @@ class Pedestrian final : public Output {
   }
 
  private:
-  Cooldown cooldown_;
+  Cooldown cooldown_{AppConfig::kCooldownMs};
 #ifdef D5_ENABLE_PED_OUTPUT
   PulseMonitor monitor_;
   rmt_data_t pulse_[10]{};

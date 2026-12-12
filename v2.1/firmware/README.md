@@ -6,16 +6,21 @@ and OpenSSL on Linux. On macOS run `pio test -e native`. On Linux install
 the OpenSSL development headers and run
 `PLATFORMIO_BUILD_FLAGS=-lcrypto pio test -e native`.
 
-Use disposable credentials for verification. Active builds read
-`../.gate-local/v2/gate_identity.h`. The two compatibility builds also read
-`../.gate-local/v2/legacy_config.h`. Keep the private inputs and all generated
-images out of Git.
+Use disposable credentials for verification. The original Bluetooth build
+read `.gate-local/v2/` at the repository root. This project reads
+`v2.1/.gate-local/v2/` instead. Active builds need `gate_identity.h` and the
+two compatibility builds also need `legacy_config.h`. Verify the approved
+public fingerprint when comparing builds. Never regenerate an installed
+identity. Keep private inputs and all generated images out of Git.
 
 The optional `include/app_config_local.h` belongs to this version alone.
-It can supply the same overrides as compiler definitions. Physical profiles
+It can supply the four relay and cooldown constants below. Keep profile
+switches in `platformio.ini` so every source file sees them. Physical profiles
 reject any change to `D5_EVO_RELAY_PIN` (23), `D5_EVO_RELAY_ACTIVE_LEVEL`
 (HIGH), `D5_EVO_RELAY_PULSE_MS` (500) or `D5_EVO_COOLDOWN_MS` (5000).
-Isolated builds honor the configured cooldown for simulated output.
+Isolated builds honor the configured cooldown for simulated output. Defining
+`D5_RADIO_BENCH` or `D5_BENCH_CONTACT` in compiler flags or the local header
+stops the build.
 
 | PlatformIO environment | PED | Phone access | Partition table |
 | --- | --- | --- | --- |
@@ -33,12 +38,13 @@ a provisioned controller.
 
 ## Control flow
 
-The running controller uses `lib/gate_access/`. The earlier prototype from
-main lives in `lib/roster_reference/` for its original native tests only.
-The ESP32 profiles exclude it. Its single-record format and role values
-are incompatible with the Bluetooth registry.
+The [Arduino entry point](src/main.cpp) connects the [ESP32 adapters](src/esp32/)
+to the [access registry](lib/gate_access/src/). The host controller shares
+the [TLS implementation](src/tls/), [protocol](src/protocol/) and
+[Owner setup and PED decisions](src/application/) with the board.
 
-1. The ESP32 accepts one peer. Acknowledged writes feed a bounded mailbox.
+1. The ESP32 accepts one peer. Acknowledged writes feed a bounded
+   [mailbox](src/transport/mailbox.h).
    The Arduino loop handles TLS 1.2 and waits for each indication confirmation.
    Each connection carries one framed [v3 operation](../protocol/README.md).
 2. The controller rebuilds trust from exact approved certificates, including
@@ -50,7 +56,8 @@ are incompatible with the Bluetooth registry.
    output. The controller rechecks the grant and token. A failed output can
    consume a reservation. A missing reply cannot confirm gate movement.
 4. The physical profiles use active-high GPIO23, a 500 ms pulse and a
-   5000 ms cooldown after startup or a successful pulse. The GPIO monitor
+   5000 ms cooldown after startup or a successful pulse. The
+   [GPIO monitor](src/output/pulse_monitor.h)
    distinguishes timing uncertainty from a latched fault. It cannot measure
    contact closure or gate position.
 

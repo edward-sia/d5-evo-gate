@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 
-namespace gate_access {
+namespace access_v2 {
 namespace {
 
 bool isForbidden(uint32_t codePoint) {
@@ -44,7 +44,7 @@ bool nextCodePoint(const uint8_t* text, size_t length, size_t& i, uint32_t& code
   return codePoint >= minimum && codePoint <= 0x10ffff && !surrogate;
 }
 
-}  // namespace
+}
 
 bool isValidLabel(const char* text, size_t maxBytes, bool required) {
   if (!text) return false;
@@ -63,4 +63,4 @@ bool isValidLabel(const char* text, size_t maxBytes, bool required) {
   return true;
 }
 
-}  // namespace gate_access
+}
