@@ -1,96 +1,59 @@
 # AGENTS.md
 
-## Project Role
+## Scope
 
-This repository controls a real gate through a BLE-to-relay bridge. Treat every
-change as safety-sensitive even when it looks like a small UI or docs edit. The
-firmware is the source of truth for physical behavior; mobile apps are clients
-that authenticate and write commands.
+Select the version and platform before editing. Read the closest AGENTS.md
+and README. The [root README](README.md) maps the standalone projects.
+Keep these guides and [architecture](docs/architecture.md) consistent.
+AGENTS.md is the only agent guide format.
 
-Android rules live in `android-app/AGENTS.md`. iOS rules live in
-`ios-app/AGENTS.md`. `README.md` has the repository map.
+- `v1/` is the shared-phrase reference. Its firmware, Android and iOS
+  projects build independently of v2.1.
+- `v2.1/` is the Bluetooth certificate system. Follow the
+  [firmware](v2.1/firmware/AGENTS.md), [Android](v2.1/android/AGENTS.md)
+  and [iOS](v2.1/ios/AGENTS.md) guides. No cross-version imports.
+- Preserve installed behavior during refactoring. Do not change app IDs,
+  key aliases, trust decisions, enrollment, record formats, timers or UI
+  behavior as part of a move. No Wi-Fi, additional actions or board profiles.
 
-## Hard Invariants
+## Physical invariants
 
-- The supported command is pedestrian access through D5-Evo `PED` and `COM`.
-- One supported hardware path: 38-pin ESP32 USB-C board, LM2596 buck regulator, 5V optocoupled relay.
-- Relay control stays on `GPIO23`.
-- Mobile apps write `PED`. Firmware also still accepts the legacy `TRIGGER` command.
-- A stale BLE client must not be able to hold the controller indefinitely.
-- Do not add gate-position sensing, `FRX`, `Status` input, or alternate board support unless explicitly requested.
-- Keep relay control momentary.
-- Keep the default relay polarity active-high unless bench evidence shows the relay is energized at idle.
-- Keep firmware relay timing and cooldown authoritative.
-- Never commit real passphrases or generated local secret files.
-- When changing behavior, update README, AGENTS, and docs as part of the same work.
+The only movement is momentary pedestrian access on D5-Evo PED and COM.
+Use the 38-pin ESP32 USB-C board, LM2596, 5V optocoupled relay and GPIO23
+active-high. Timing and cooldown belong to firmware. A stale client must
+release the connection. No position sensing, FRX or Status input. Never
+infer gate movement from an acknowledgement.
+
+Keep computer-only checks separate from hardware work. Do not upload,
+install, open a serial port, change credentials or operate a gate without
+explicit authorization. State which physical checks remain unperformed.
 
 ## Values Shared Across Firmware And Apps
 
-The BLE UUIDs, the auth label `D5-EVO-AUTH-V1|` and the `2048` hash rounds
-must match in all three places. Change them together:
+For v1 keep the UUIDs, `D5-EVO-AUTH-V1|` and 2048 rounds aligned in
+`v1/firmware/include/app_config.h`, `v1/firmware/src/main.cpp`,
+`v1/android/app/src/main/java/com/newhaven/gate/MainActivity.kt` and
+`v1/ios/D5EvoBleGate/GateBLEManager.swift`. The apps write PED and the
+firmware also accepts TRIGGER.
 
-- firmware: `include/app_config.h` (UUIDs) and `src/main.cpp` (auth)
-- Android: `android-app/app/src/main/java/com/newhaven/gate/MainActivity.kt`
-- iOS: `ios-app/D5EvoBleGate/GateBLEManager.swift`
+For v2.1 use the [wire contract](v2.1/protocol/README.md) and its fixtures.
+Do not normalize role values, remove conditional fields or substitute another
+roster implementation. Only the Owner administers tenants. Preserve the
+local status-based setup and recovery path. Never treat damaged storage as
+blank or retry an uncertain movement.
 
-## Code Style And Language Preference
+## Development checks
 
-- When writing new code in this repo, prefer TypeScript or Java if those are viable for the task. Existing subsystem languages still win for local edits: C++ for firmware, Kotlin for Android, Swift for iOS.
-- Keep docs ASCII-only unless the existing file already needs non-ASCII.
-- Follow the compact, direct style already used in the repo. Avoid generic IoT prose.
-
-## Firmware Notes
-
-`include/app_config_local.h` is included only when it exists. It overrides the
-shared defaults in `include/app_config.h`.
-
-`lib/gate_access/` is the start of Newhaven 2.1 per-phone access. It is not
-used by `src/main.cpp` yet. Keep these rules when changing it:
-
-- Each folder is one layer. Includes point down only: `infrastructure` may include `application` and `domain`, `application` may include `domain`, and `domain` includes neither.
-- Put each test in `test/<layer>/test_*/` and include the header of the code under test directly. PlatformIO only links the library when a test file names one of its headers.
-- Keep comments out of the code unless a line would mislead without one. Names and tests carry the meaning.
-- Only the Owner changes the roster. Replacing the Owner needs a USB erase.
-- Repeating a request that already holds returns `Ok` and writes nothing.
-- A damaged or unreadable roster gives every phone no role. It never turns into a blank, provisionable gate on its own.
-- The library must build on the host with `-std=c++11 -Wall -Wextra -Werror` and on the ESP32 Arduino toolchain.
-- Do not name a C++ namespace `access`. It clashes with POSIX `access()` on the ESP32 toolchain.
-
-Relevant checks:
-
-```bash
-pio run -e esp32-usb-c-38pin
-pio test -e native
-pio run -e esp32-usb-c-38pin -t upload --upload-port /dev/cu.usbserial-XXXX
-pio device monitor -p /dev/cu.usbserial-XXXX -b 115200
-```
-
-## Documentation Requirements
-
-When behavior changes, update all applicable docs:
-
-- root `README.md` for human setup and operation
-- root `AGENTS.md` for agent execution guidance
-- `docs/architecture.md` for system, protocol, and state diagrams
-- subproject README and AGENTS files when Android or iOS behavior changes
-
-AGENTS.md is the only agent guide to maintain. Each `CLAUDE.md` is a one-line
-`@AGENTS.md` import so Claude Code loads the same guide. Do not add content to it.
-
-## Verification Expectations
-
-- Docs-only changes: run text-level checks such as `rg` to verify names, UUIDs, and commands are consistent.
-- Firmware changes: build with PlatformIO and, if hardware is available, bench-test the relay before live wiring.
-- `lib/` changes: run `pio test -e native`.
-- Android and iOS changes: see the check in each subproject AGENTS.md.
-
-Always state clearly when hardware verification was not performed.
-
-## Local Secrets
-
-These files are ignored. Do not print or commit real values from them:
-
-- `include/app_config_local.h`
-- `android-app/gate.local.properties`
-- `android-app/local.properties`
-- `ios-app/D5EvoBleGate/Config/LocalSecrets.xcconfig`
+- Prefer Java or TypeScript where appropriate. Keep C++ for firmware,
+  Kotlin in v1 Android and Swift for iOS. Preserve required build syntax.
+- Keep access rules in domain, orchestration in application and storage
+  and codecs in infrastructure. Dependencies point inward. Never use the
+  namespace `access` on ESP32. Use C++11 with strict warnings for native code.
+- Put native tests under `v2.1/firmware/test/<layer>/test_*/`. Include the
+  production header and Unity directly so PlatformIO discovers the libraries.
+- For source changes run the relevant commands in the [test guide](v2.1/tests/README.md)
+  and the platform guides. Use the [reference checks](v1/README.md#development-checks)
+  for v1. For docs check links, names, paths and commands.
+- Never print or commit local secrets. Protect `.gate-local/`, local firmware
+  headers, Gradle local properties, Xcode local overrides, signing files and
+  recovery material. Only public fixtures belong in source control.
